@@ -246,10 +246,11 @@ body {
 }
 
 .credits {
-  padding: 18px 16px 28px; text-align: center;
+  padding: 28px 16px 40px; text-align: center;
   font-size: 12px; letter-spacing: .08em; color: #8a8a8a;
   background: var(--stage);
 }
+.credits-by { margin: 24px 0 18px; font-size: 14px; line-height: 1.9; letter-spacing: .18em; text-transform: uppercase; color: #d8d8d8; }
 .credits a { color: #bdbdbd; }
 .credits a:hover, .credits a:focus-visible { color: #fff; }
 
