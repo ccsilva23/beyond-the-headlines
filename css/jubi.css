@@ -1,0 +1,322 @@
+/* ---------- Jubi: el mensaje, el chat y su historia en scroll (js/jubi.js) ----------
+   Todo lo que se mueve usa solo transform y opacity (fluido también en Firefox). */
+.jubi {
+  position: relative; z-index: 9;                 /* tapa las capas fijas del feed que se asoman al final */
+  background: #0c0c10; color: #eee;
+  --sys: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* ---------- 1) llega un mensaje ---------- */
+.dm-scene { position: relative; height: 330vh; }
+.dm-sticky {
+  position: sticky; top: 0; height: 100vh; overflow: hidden;
+  display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 30%, #1f1b29, #0b0b0f 70%);
+}
+@supports (height: 1svh) { .dm-sticky { height: 100svh; } }
+
+.dm-notif {
+  position: absolute; top: 64px; left: 50%; z-index: 3;
+  width: min(400px, 92vw);
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border: 1px solid rgba(255,255,255,.1); border-radius: 16px;
+  background: rgba(32,32,38,.96); box-shadow: 0 12px 30px rgba(0,0,0,.5);
+  color: #f2f2f2; font: 14px/1.3 var(--sys); text-align: left; cursor: pointer;
+  opacity: 0; transform: translate(-50%, -150%);
+}
+.dm-notif:focus-visible { outline: 2px solid #ffd2a1; outline-offset: 2px; }
+.dm-notif-text { flex: 1; }
+.dm-notif-cta { font-size: 13px; font-weight: 600; color: #4aa3ff; }
+.dm-av { flex: none; width: 36px; height: 36px; border-radius: 50%; object-fit: cover; object-position: 50% 25%; }
+
+/* el chat (como los mensajes directos) */
+.dm-chat {
+  position: relative; z-index: 2;
+  width: min(400px, 92vw); height: min(660px, 82vh);
+  display: flex; flex-direction: column;
+  border: 1px solid rgba(255,255,255,.12); border-radius: 22px; overflow: hidden;
+  background: #000; font-family: var(--sys);
+  opacity: 0; transform: translateY(-30%) scale(.2);
+}
+.dm-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid rgba(255,255,255,.08); font-size: 15px; }
+.dm-head .dm-av { width: 30px; height: 30px; }
+.dm-back { width: 22px; height: 22px; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.dm-thread {
+  position: relative; flex: 1;
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 8px;
+  padding: 14px 14px 10px;
+}
+.dm-day { position: absolute; top: 14px; left: 0; right: 0; text-align: center; font-size: 11px; color: #8a8a92; }
+.dm-photo { flex: none; height: 46%; width: auto; max-width: 62%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 18px; opacity: 0; transform: translateY(10px) scale(.96); }
+.dm-bubble {
+  max-width: 80%; margin: 0; padding: 10px 14px; border-radius: 20px;
+  background: #26262b; font-size: 15px; line-height: 1.35;
+  opacity: 0; transform: translateY(10px) scale(.96);
+}
+/* "escribiendo…" (en el mismo lugar donde va a salir el mensaje) */
+.dm-typing {
+  position: absolute; left: 14px; bottom: 10px;
+  display: inline-flex; gap: 4px; padding: 13px 14px; border-radius: 20px; background: #26262b;
+  opacity: 0;
+}
+.dm-typing i { width: 6px; height: 6px; border-radius: 50%; background: #9a9aa3; animation: dm-dot 1s ease-in-out infinite; }
+.dm-typing i:nth-child(2) { animation-delay: .15s; } .dm-typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes dm-dot { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-4px); } }
+.dm-input { margin: 8px 12px 12px; padding: 10px 14px; border: 1px solid rgba(255,255,255,.15); border-radius: 22px; color: #77777f; font-size: 14px; }
+
+/* su retrato junto a su frase */
+.jb-hero {
+  position: absolute; inset: 0; z-index: 1;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 5vw;
+  padding: 8vh 8vw;
+  opacity: 0;
+}
+.jb-portrait {
+  justify-self: end; width: 100%; max-width: 420px; max-height: 78vh; aspect-ratio: 4 / 5;
+  object-fit: cover; object-position: 50% 25%; border-radius: 6px;
+  box-shadow: 0 30px 60px rgba(0,0,0,.55);
+}
+.jb-quote { margin: 0; max-width: 18ch; }
+.jb-quote p {
+  margin: 0;
+  font-family: "Old Standard TT", Georgia, serif; font-style: italic;
+  font-size: clamp(28px, 4vw, 54px); line-height: 1.2; color: #fff;
+}
+.jb-quote cite { display: block; margin-top: 18px; font-style: normal; font-family: var(--sys); font-size: 15px; letter-spacing: .04em; color: #ffd2a1; }
+@media (max-width: 760px) {
+  .jb-hero { grid-template-columns: 1fr; justify-items: center; align-content: center; gap: 4vh; padding: 10vh 8vw; text-align: center; }
+  .jb-portrait { justify-self: center; width: auto; height: 44vh; max-width: 80vw; }
+  .jb-quote { max-width: none; }
+}
+
+/* ---------- 2) su historia en scroll: la foto se queda fija y el texto sube ---------- */
+.jb-read { position: relative; }
+.jb-media { position: sticky; top: 0; z-index: 0; height: 100vh; margin-bottom: -100vh; overflow: hidden; }
+@supports (height: 1svh) { .jb-media { height: 100svh; margin-bottom: -100svh; } }
+.jb-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; opacity: 0; transition: opacity 1s ease; }
+.jb-img.on { opacity: 1; }
+.jb-media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,8,12,.35), rgba(8,8,12,.55)); }
+.jb-text { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 62vh; padding: 65vh 0 70vh; }
+.jb-p {
+  width: min(560px, 88vw); margin: 0 auto; padding: 22px 24px;
+  border-radius: 12px; background: rgba(10,10,14,.8);
+  font-family: "Old Standard TT", Georgia, serif;
+  font-size: clamp(19px, 2.4vw, 25px); line-height: 1.7;          /* el mismo tamaño que el resto de la historia */
+  opacity: 0; transform: translateY(30px);
+  transition: opacity .8s ease, transform .8s cubic-bezier(.2,.8,.2,1);
+}
+.jb-p.in { opacity: 1; transform: none; }
+.jb-pull { font-style: italic; border-left: 4px solid #f0962a; border-radius: 0 12px 12px 0; }
+.jb-turn { font-style: italic; text-align: center; background: rgba(0,0,0,.55); }
+@media (min-width: 900px) {
+  .jb-media { width: 50%; }
+  .jb-media::after { background: linear-gradient(90deg, rgba(12,12,16,0) 70%, #0c0c10); }
+  .jb-text { margin-left: 50%; gap: 55vh; }
+  .jb-p { width: min(520px, 40vw); padding: 0; background: none; }
+  .jb-pull { padding-left: 22px; }
+  .jb-turn { background: none; }
+}
+
+/* ---------- 3) pregunta inmersiva: las palabras entran y la foto recupera el color ---------- */
+.jb-question { position: relative; height: 290vh; }
+.jb-q-sticky {
+  position: sticky; top: 0; height: 100vh; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 0 6vw; text-align: center;
+}
+@supports (height: 1svh) { .jb-q-sticky { height: 100svh; } }
+.jb-q-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.jb-q-color { opacity: 0; }
+.jb-q-shade { position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(0,0,0,.2), rgba(0,0,0,.62)); }
+.jb-q-title {
+  position: relative; margin: 0; max-width: 15ch;
+  font-family: "Anton", Impact, sans-serif; font-weight: 400; text-transform: uppercase;
+  font-size: clamp(38px, 8vw, 104px); line-height: 1.02; letter-spacing: .015em;
+  text-wrap: balance; color: #ece7dc; text-shadow: 0 2px 6px rgba(0,0,0,.35);
+}
+.jb-q-title .w { display: inline-block; opacity: 0; }
+.jb-q-title mark {
+  color: inherit; background-color: transparent;
+  background-image: linear-gradient(100deg, rgba(196,24,32,.6) 0, rgba(196,24,32,.9) .3em, rgba(196,24,32,.85) calc(100% - .3em), rgba(196,24,32,.55) 100%);
+  background-repeat: no-repeat; background-position: left 62%; background-size: 0% 74%;
+  transition: background-size .5s cubic-bezier(.3,.7,.3,1); transition-delay: var(--mark-delay, 0ms);
+  padding: 0 .1em; margin: 0 -.05em;
+  box-decoration-break: clone; -webkit-box-decoration-break: clone;
+}
+.jb-q-title.marked mark { background-size: 100% 74%; }
+.jb-q-answer {
+  position: relative; margin: clamp(20px, 4vh, 40px) 0 0;
+  font-family: "Old Standard TT", Georgia, serif; font-style: italic;
+  font-size: clamp(26px, 3.6vw, 44px); color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,.6);
+  opacity: 0;
+}
+
+/* ---------- fotos con su equipo de baile (marcos grises hasta que lleguen) ---------- */
+.jb-gallery { display: flex; flex-wrap: wrap; justify-content: center; gap: 4vw; padding: 22vh 6vw; }
+.jb-polaroid {
+  position: relative; inset: auto;
+  width: min(240px, 70vw); aspect-ratio: 4 / 5;
+  border: 8px solid #f4f1ea; border-bottom-width: 30px;
+  box-shadow: 0 14px 30px rgba(0,0,0,.5);
+  opacity: 0; transform: translateY(40px) rotate(var(--r, 0deg));
+  transition: opacity .8s ease, transform .9s cubic-bezier(.2,.8,.2,1);
+}
+.jb-polaroid:nth-child(1) { --r: -4deg; } .jb-polaroid:nth-child(2) { --r: 3deg; transition-delay: .12s; } .jb-polaroid:nth-child(3) { --r: -2deg; transition-delay: .24s; }
+.jb-polaroid.in { opacity: 1; transform: rotate(var(--r, 0deg)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .jb-p, .jb-polaroid, .jb-img { transition: none; }
+  .dm-typing i { animation: none; }
+}
+
+/* lo que sigue después del feed va encima de sus capas fijas (que se asoman al final de esa sección) */
+main#content { position: relative; z-index: 9; display: block; min-height: 0; padding: 0; text-align: left; color: inherit; place-items: normal; }
+
+/* ---------- fotos de Jubi con su equipo (polaroids) ---------- */
+.jb-gallery { max-width: 1200px; margin: 0 auto; }
+.jb-polaroid { margin: 0; overflow: hidden; background: #f4f1ea; }
+.jb-polaroid img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.jb-polaroid:nth-child(4) { --r: 4deg; transition-delay: .36s; }
+
+/* ---------- el mensaje: que no se encimen la notificación y el chat ---------- */
+.dm-photo-wide { aspect-ratio: 3 / 2; height: auto; width: 78%; max-width: 78%; }
+.dm-notif .ph-avatar, .dm-head .ph-avatar { position: relative; inset: auto; flex: none; border-radius: 50%; }
+.dm-notif .ph-avatar { width: 36px; height: 36px; }
+.dm-head .ph-avatar { width: 30px; height: 30px; }
+.jb-portrait-wrap { position: relative; margin: 0; justify-self: end; width: 100%; max-width: 420px; }
+.jb-portrait-wrap .jb-portrait { width: 100%; max-width: none; }
+.jb-portrait-wide { aspect-ratio: 4 / 3; object-position: 50% 50%; }
+@media (max-width: 760px) {
+  .jb-portrait-wrap { justify-self: center; width: auto; max-width: 80vw; }
+  .jb-portrait-wrap .jb-portrait { width: auto; height: 44vh; max-width: 80vw; }
+}
+
+/* ---------- pregunta con una línea antes (más chica) y foto que pasa de gris a color ---------- */
+.jb-q-img.is-gray { filter: grayscale(1) contrast(1.05); }
+.jb-q-pre {
+  position: relative; max-width: 30ch; margin: 0 0 clamp(14px, 3vh, 28px);
+  font-family: "Old Standard TT", Georgia, serif; font-style: italic;
+  font-size: clamp(20px, 2.6vw, 30px); line-height: 1.4; color: #f4efe6;
+  text-shadow: 0 2px 10px rgba(0,0,0,.6); opacity: 0;
+}
+.jb-q-long { max-width: 20ch; font-size: clamp(32px, 6vw, 80px); }
+.jb-inline-quote { font-style: italic; color: #ffd2a1; }
+
+/* "Opportunity Cost": una balanza que se inclina */
+.ds-oc .jb-q-title { max-width: none; font-size: clamp(44px, 10vw, 140px); }
+.ds-scale { position: relative; width: min(340px, 70vw); height: 90px; margin-top: clamp(18px, 4vh, 40px); opacity: 0; }
+.ds-beam {
+  position: absolute; left: 0; right: 0; top: 20px; height: 4px; border-radius: 2px; background: #ece7dc;
+  transform-origin: 50% 50%;
+}
+.ds-beam i {
+  position: absolute; top: 4px; width: 70px; height: 34px; margin-left: -35px;
+  border: 3px solid #ece7dc; border-top: 0; border-radius: 0 0 40px 40px;
+}
+.ds-beam i:nth-child(1) { left: 12%; } .ds-beam i:nth-child(2) { left: 88%; border-color: #f0962a; }
+.ds-post { position: absolute; left: 50%; top: 22px; bottom: 0; width: 4px; margin-left: -2px; background: #ece7dc; border-radius: 2px; }
+.ds-post::after { content: ""; position: absolute; left: -24px; right: -24px; bottom: 0; height: 4px; background: #ece7dc; border-radius: 2px; }
+
+/* ---------- fotos que pasan de lado con el scroll ---------- */
+.ds-strip { position: relative; height: 340vh; }
+.ds-strip-sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; display: flex; align-items: center; }
+@supports (height: 1svh) { .ds-strip-sticky { height: 100svh; } }
+.ds-track { display: flex; align-items: center; gap: 4vw; padding: 0 12vw; will-change: transform; }
+.ds-shot { position: relative; flex: none; margin: 0; height: min(66vh, 560px); border-radius: 8px; overflow: hidden; box-shadow: 0 24px 50px rgba(0,0,0,.5); }
+.ds-shot img { display: block; height: 100%; width: auto; }
+.ds-shot .credit { top: 10px; bottom: auto; }
+
+/* ---------- la encuesta: barras ---------- */
+.ds-stats { width: min(760px, 88vw); margin: 0 auto; padding: 24vh 0; display: grid; gap: 28px; font-family: var(--sys); }
+.ds-stats-title { font-family: "Anton", Impact, sans-serif; font-size: clamp(30px, 5vw, 56px); line-height: 1.05; text-transform: uppercase; color: #ece7dc; }
+.ds-stats-title small { display: block; margin-top: 8px; font-family: var(--sys); font-size: 15px; text-transform: none; letter-spacing: .02em; color: #a9a6a0; }
+.ds-bar { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "label value" "bar bar"; gap: 8px 16px; align-items: end; }
+.ds-label { grid-area: label; font-size: clamp(15px, 1.8vw, 18px); color: #d8d4cc; }
+.ds-bar b { grid-area: value; font-size: clamp(22px, 3vw, 34px); font-variant-numeric: tabular-nums; color: #fff; }
+.ds-track-bar { grid-area: bar; height: 18px; border-radius: 9px; background: rgba(255,255,255,.08); overflow: hidden; }
+.ds-track-bar i {
+  display: block; height: 100%; width: calc(var(--v) / 12.7 * 100%); border-radius: 9px;
+  background: #e8a25a; transform-origin: left center; transform: scaleX(0);
+  transition: transform 1.2s cubic-bezier(.2,.8,.2,1);
+}
+.ds-bar:nth-of-type(2) .ds-track-bar i { transition-delay: .15s; }
+.ds-bar:nth-of-type(3) .ds-track-bar i { transition-delay: .3s; }
+.ds-bar.is-party .ds-track-bar i { background: #c4313a; }
+.ds-stats.in .ds-track-bar i { transform: none; }
+
+/* ---------- su último mensaje ---------- */
+.ds-last { position: relative; height: 230vh; }
+.ds-last-sticky {
+  position: sticky; top: 0; height: 100vh; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5vh; padding: 0 7vw;
+  background: radial-gradient(circle at 50% 35%, #1f1b29, #0b0b0f 70%);
+}
+@supports (height: 1svh) { .ds-last-sticky { height: 100svh; } }
+.ds-last-lead {
+  margin: 0; max-width: 26ch; text-align: center;
+  font-family: "Old Standard TT", Georgia, serif; font-size: clamp(22px, 3vw, 34px); line-height: 1.4; color: #ece7dc;
+  opacity: 0;
+}
+.ds-last-chat { position: relative; display: flex; align-items: flex-end; gap: 10px; width: min(520px, 90vw); min-height: 90px; }
+.ds-last-chat .ds-last-av { width: 34px; height: 34px; opacity: 0; }
+.ds-last-typing { left: 44px; bottom: 0; }
+.ds-last-bubble {
+  margin: 0; padding: 16px 20px; border-radius: 22px 22px 22px 6px;
+  background: linear-gradient(135deg, #e8682c, #c2304a); color: #fff;
+  font-family: "Old Standard TT", Georgia, serif; font-size: clamp(22px, 3vw, 32px); line-height: 1.3;
+  box-shadow: 0 10px 30px rgba(0,0,0,.4);
+  opacity: 0; transform: translateY(12px) scale(.96); transform-origin: left bottom;
+}
+
+/* ---------- nueva publicación (después de Jubi) ---------- */
+.np-scene { height: 330vh; --pw: min(380px, 92vw); }
+.np2-sticky {
+  position: sticky; top: 0; height: 100vh; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 58px 0 60px; background: #0b0b0c; color: #f2f2f2;
+  font-family: var(--sys);
+  --sw: min(var(--pw), calc((100vh - 300px) * .8));
+}
+@supports (height: 1svh) { .np2-sticky { height: 100svh; --sw: min(var(--pw), calc((100svh - 300px) * .8)); } }
+.np2-sticky svg { width: 23px; height: 23px; fill: none; stroke: #f2f2f2; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+.np2-sticky .app-top, .np2-sticky .app-bottom { z-index: 3; border-radius: 0; }
+.np2-sticky .app-top { padding: 8px max(16px, calc(50% - var(--pw) / 2 - 40px)) 0; }
+.np2-sticky .app-bottom { padding: 0 max(22px, calc(50% - var(--pw) / 2)) 6px; }
+.np2-sticky .app-bottom .me { width: 26px; height: 26px; border-radius: 50%; outline: 1.5px solid #f2f2f2; outline-offset: 1px; stroke: none; }
+.np2-caught { position: absolute; margin: 0; display: grid; justify-items: center; gap: 10px; font-size: 14px; color: #8a8a92; }
+.np2-caught svg { width: 46px; height: 46px; stroke: #8a8a92; stroke-width: 1.4; }
+.np2-pill {
+  z-index: 4; border: 0; cursor: pointer; color: #fff; font: 600 14px/1 var(--sys);
+  min-height: 44px; padding: 0 18px; top: 74px;
+  pointer-events: none;
+}
+.np2-pill.on { pointer-events: auto; }
+.np2-pill:focus-visible { outline: 2px solid #ffd2a1; outline-offset: 3px; }
+.np2-sticky .np { position: relative; z-index: 2; pointer-events: none; }
+.np2-sticky .np.on { pointer-events: auto; }
+.slide-big { font-size: clamp(21px, calc(var(--sw) / 14), 28px) !important; line-height: 1.35 !important; }
+/* slide de titulares: como papel de periódico */
+.slide-news {
+  align-items: center;
+  background:
+    repeating-linear-gradient(0deg, rgba(0,0,0,.04) 0 1px, transparent 1px 4px),
+    linear-gradient(160deg, #ece6d8, #d9d1bf);
+}
+.slide-news .slide-text { color: #1b1a17; text-shadow: none; padding: 26px 44px; }
+.slide-news mark {
+  font-weight: 700; color: #fff !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-track-bar i { transition: none; }
+}
+
+/* la foto fija de cada bloque de lectura no se sale de su bloque (si no, tapaba lo que sigue, como las barras) */
+.jb-read { overflow: clip; }
+.ds-stats { position: relative; z-index: 1; }
+
+/* créditos de las fotos */
+.jb-media .jb-credit { z-index: 2; left: 14px; top: 14px; bottom: auto; }
+.jb-q-sticky .credit { left: 14px; top: 14px; bottom: auto; }
+.jb-polaroid .credit { left: 6px; bottom: 6px; font-size: 10px; }
+.jb-portrait-wrap .credit { left: 10px; bottom: 10px; }

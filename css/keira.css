@@ -1,0 +1,108 @@
+/* ---------- chat grupal "UCSB soon???" con la historia de Keira (js/keira.js) ----------
+   Lo que se mueve usa solo transform y opacity. */
+.gc-scene { position: relative; height: 1200vh; }              /* la altura real la pone js/keira.js */
+.gc-sticky {
+  position: sticky; top: 0; height: 100vh; overflow: hidden;
+  display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 25%, #231a2b, #0b0b0f 70%);
+}
+@supports (height: 1svh) { .gc-sticky { height: 100svh; } }
+
+.gc-notif .gc-av-raccoon { background: #f2f2f2; }
+
+.gc-chat {
+  position: relative; z-index: 2;
+  width: min(460px, 94vw); height: min(760px, 88vh);
+  display: flex; flex-direction: column;
+  border: 1px solid rgba(255,255,255,.12); border-radius: 22px; overflow: hidden;
+  background: #000; color: #f2f2f2; font-family: var(--sys);
+  opacity: 0; transform: translateY(-30%) scale(.2);
+}
+@supports (height: 1svh) { .gc-chat { height: min(760px, 88svh); } }
+.gc-head { flex: none; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid rgba(255,255,255,.08); }
+.gc-group-av { position: relative; flex: none; width: 38px; height: 34px; }
+.gc-group-av svg, .gc-group-av img { position: absolute; width: 26px; height: 26px; border-radius: 50%; object-fit: cover; border: 2px solid #000; }
+.gc-group-av svg { left: 0; top: 0; background: #f2f2f2; }
+.gc-group-av img { right: 0; bottom: 0; }
+.gc-title { display: grid; line-height: 1.2; min-width: 0; }
+.gc-title b { font-size: 15px; }
+.gc-title small { font-size: 12px; color: #9a9aa3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.gc-body { position: relative; flex: 1; overflow: hidden; }
+.gc-thread {
+  position: absolute; left: 0; right: 0; top: 0;
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 16px 12px 40px;
+  transition: transform .6s cubic-bezier(.2,.8,.2,1);
+  will-change: transform;
+}
+.gc-system { margin: 0 0 6px; text-align: center; font-size: 12px; color: #8a8a92; }
+
+/* cada mensaje: escondido hasta que llega con el scroll */
+.gc-msg {
+  position: relative; display: flex; align-items: flex-end; gap: 8px;
+  max-width: 88%; padding-left: 36px;
+  opacity: 0; transform: translateY(14px) scale(.97); transform-origin: left bottom;
+  transition: opacity .35s ease, transform .45s cubic-bezier(.2,.9,.3,1.15);
+}
+.gc-msg.in { opacity: 1; transform: none; }
+.gc-msg .gc-av { position: absolute; left: 0; bottom: 0; width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
+.gc-msg svg.gc-av { background: #f2f2f2; }
+.gc-name { position: absolute; left: 48px; top: -17px; font-size: 11px; color: #9a9aa3; white-space: nowrap; }
+.gc-msg.first { margin-top: 16px; }
+.gc-b {
+  margin: 0; padding: 10px 14px; border-radius: 20px;
+  background: #26262b; font-size: 15px; line-height: 1.45;
+}
+.gc-msg[data-from="raccoons"] .gc-b { background: linear-gradient(135deg, #3a2430, #2a2030); }
+.gc-em { font-style: italic; font-size: 16px; }
+.gc-quote { font-style: italic; color: #ffd2a1; }
+
+/* preguntas: tarjeta grande en medio del chat */
+.gc-q { max-width: 100%; align-self: stretch; padding-left: 0; justify-content: center; }
+.gc-q .gc-av, .gc-q .gc-name { display: none; }
+.gc-q .gc-b {
+  width: 100%; padding: 22px 18px; border-radius: 18px; text-align: center;
+  background: radial-gradient(circle at 30% 20%, rgba(232,104,44,.25), transparent 60%), #15151a;
+  border: 1px solid rgba(255,255,255,.08);
+  font-family: "Anton", Impact, sans-serif; font-weight: 400; text-transform: uppercase;
+  font-size: clamp(22px, 5.4vw, 28px); line-height: 1.15; letter-spacing: .015em; color: #ece7dc;
+}
+.gc-q.first { margin-top: 18px; }
+.gc-q mark {
+  color: inherit; background: linear-gradient(100deg, rgba(196,24,32,.7), rgba(196,24,32,.9) 20%, rgba(196,24,32,.85) 80%, rgba(196,24,32,.65));
+  padding: 0 .1em; box-decoration-break: clone; -webkit-box-decoration-break: clone;
+}
+
+/* fotos que manda Keira */
+.gc-photos { position: relative; padding: 0; overflow: hidden; border-radius: 18px; background: #111; display: grid; gap: 2px; width: min(280px, 64vw); }
+.gc-photos img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.gc-1 img { aspect-ratio: 4 / 5; }
+.gc-2 { grid-template-columns: 1fr 1fr; }
+.gc-2 img { aspect-ratio: 3 / 5; }
+.gc-4 { grid-template-columns: 1fr 1fr; }
+.gc-4 img { aspect-ratio: 1; }
+.gc-photos .credit { top: 8px; left: 8px; bottom: auto; font-size: 10px; }
+
+/* "escribiendo…": aparece justo debajo del último mensaje */
+.gc-typing {
+  position: absolute; left: 12px; top: 0; display: flex; align-items: flex-end; gap: 8px;
+  opacity: 0; transition: opacity .2s ease;
+}
+.gc-typing.on { opacity: 1; }
+.gc-typing-av { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; background: #f2f2f2; }
+.gc-typing .dm-typing { position: static; opacity: 1; }
+
+/* la pregunta final, la del principio */
+.gc-final .credit { left: 14px; top: 14px; bottom: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  .gc-msg, .gc-thread { transition: none; }
+}
+.gc-typing .gc-t-k { display: none; }
+.gc-typing.k .gc-t-k { display: block; }
+.gc-typing.k .gc-t-r { display: none; }
+
+/* foto horizontal dentro del chat (Disson) */
+.gc-wide { width: min(320px, 70vw); }
+.gc-wide img { aspect-ratio: 4 / 3; }

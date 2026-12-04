@@ -1,0 +1,265 @@
+:root {
+  --paper: #cfccc2;       /* gris de periódico viejo (cada recorte cambia el tono en JS) */
+  --ink: #141312;
+  --stage: #0b0b0b;
+  --red: #d0242b;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--stage);
+  color: #eee;
+  font-family: "Old Standard TT", Georgia, serif;
+}
+
+/* ---------- escenario fijo mientras se hace scroll ---------- */
+#headlines { position: relative; }
+.sticky {
+  position: sticky; top: 0;
+  height: 100vh; height: 100svh;
+  overflow: hidden;
+  display: grid; place-items: center;
+  background:
+    radial-gradient(ellipse at 50% 42%, #2e2c29 0%, #151413 55%, #050505 100%);
+}
+/* (se quitó el grano de película encima de toda la escena: era una capa de pantalla completa
+    más que la tarjeta gráfica tenía que dibujar en cada cuadro) */
+@keyframes grain {
+  25% { transform: translate(-3%, 2%); }
+  50% { transform: translate(2%, -3%); }
+  75% { transform: translate(-1%, 3%); }
+}
+
+#stage {
+  position: relative;
+  width: min(90vw, 740px);
+  height: min(60vh, 470px);
+  will-change: transform, translate;       /* capa fija: la sacudida al aterrizar no rehace la escena */
+}
+#stage.slam { animation: slam .22s ease-out; }
+@keyframes slam {
+  25% { translate: 2px 6px; }
+  60% { translate: -1px -2px; }
+}
+
+/* ---------- recorte de periódico ---------- */
+.clip {
+  position: absolute;
+  inset: var(--inset, 0);                 /* cada recorte tiene su propio tamaño */
+  transform: translateY(-120vh);          /* arriba, fuera de la pantalla; la caída la anima js/headlines.js */
+  will-change: transform;
+  pointer-events: none;
+}
+.clip.top { pointer-events: auto; }
+.fly { position: absolute; inset: 0; }     /* envoltura que se lleva el viento en la salida */
+/* mientras está la pantalla de entrada, los periódicos esperan en su lugar (tapados)
+   para que el navegador ya los tenga pintados cuando caigan */
+#stage.warm .clip { transform: none; }
+/* sombra simple (box-shadow) en vez de drop-shadow: mucho más ligera al moverse */
+.shadow {
+  position: absolute; inset: 2.5% 2%;
+  background: rgba(0,0,0,.35);
+  box-shadow: 0 18px 34px rgba(0,0,0,.65), 0 3px 6px rgba(0,0,0,.45);
+}
+
+.sheet {
+  position: absolute; inset: 0;
+  clip-path: var(--torn);                 /* orillas cortadas o rotas, generadas en JS */
+  padding: clamp(16px, 4vw, 34px) clamp(18px, 4.4vw, 38px);
+  display: flex; flex-direction: column; gap: 12px;
+  color: var(--ink);
+  background:
+    /* doblez horizontal y (a veces) vertical */
+    linear-gradient(180deg, transparent calc(var(--fold) - 1.2%), rgba(0,0,0,.17) var(--fold), rgba(255,255,255,.2) calc(var(--fold) + .35%), transparent calc(var(--fold) + 1.8%)),
+    linear-gradient(90deg, transparent calc(var(--vfold) - 1%), rgba(0,0,0,var(--vfold-a)) var(--vfold), rgba(255,255,255,calc(var(--vfold-a) * 1.1)) calc(var(--vfold) + .3%), transparent calc(var(--vfold) + 1.5%)),
+    /* aro de café y mancha de humedad */
+    radial-gradient(circle at var(--s1x) var(--s1y), transparent 0 calc(var(--ring) - 1.4%), rgba(110,82,38,var(--ring-a)) var(--ring), rgba(110,82,38,.06) calc(var(--ring) + 1.2%), transparent calc(var(--ring) + 3%)),
+    radial-gradient(ellipse 30% 22% at var(--s2x) var(--s2y), rgba(120,100,60,var(--damp)), transparent 70%),
+    /* orillas más amarillas/oscuras por el tiempo */
+    radial-gradient(ellipse at center, transparent 48%, rgba(95,78,40,var(--age)) 100%),
+    /* fibra del papel */
+    var(--paper-tex),
+    linear-gradient(var(--grad-angle), rgba(0,0,0,0) 0%, rgba(0,0,0,.12) 100%);
+  background-color: var(--paper);
+  background-position: 0 0, 0 0, 0 0, 0 0, 0 0, var(--tex-pos), 0 0;
+}
+/* rayitas finas de impresión (sin mix-blend-mode: en Firefox ese modo es muy caro al moverse) */
+.sheet::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: repeating-linear-gradient(0deg, rgba(0,0,0,.04) 0 1px, transparent 1px 3px);
+}
+
+/* lo que se transparenta del otro lado de la hoja */
+.ghost {
+  position: absolute; inset: 14% 8%; pointer-events: none;
+  transform: scaleX(-1);
+  opacity: .07;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+}
+
+/* ---------- encabezado del recorte ---------- */
+.meta {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+  font-size: clamp(11px, 2.4vw, 13px); letter-spacing: .08em; text-transform: uppercase;
+  color: rgba(20,19,18,.85);
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--ink);
+}
+.meta .pub { font-weight: 700; }
+.v-columns .meta { border-top: 3px double var(--ink); padding-top: 5px; }
+.v-photo .meta   { border-bottom: 3px double var(--ink); }
+.v-clipping .meta { border-bottom: 0; font-style: italic; text-transform: none; letter-spacing: .02em; font-size: clamp(12px, 2.6vw, 14px); }
+.v-fragment .meta { border-top: 1px solid var(--ink); padding-top: 5px; }
+
+/* ---------- el titular: misma Anton, más legible ---------- */
+.headline {
+  font-family: "Anton", Impact, sans-serif;
+  font-weight: 400;
+  text-transform: uppercase;
+  line-height: 1.06;
+  letter-spacing: .018em;                 /* Anton viene muy apretada: un poco de aire la hace legible */
+  word-spacing: .06em;
+  text-wrap: balance;                     /* reparte las líneas parejo, sin palabras sueltas al final */
+  margin: 0;
+  color: var(--ink);
+  opacity: var(--ink-a);                  /* algunos recortes tienen la tinta más gastada */
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+}
+.headline.short { font-size: clamp(36px, 8.4vw, 70px); }
+.headline.mid   { font-size: clamp(28px, 6.2vw, 52px); }
+.headline.long  { font-size: clamp(23px, 4.8vw, 40px); }
+.v-clipping .headline { text-align: center; }
+
+/* Marcador rojo (la letra se queda negra). Vive en una copia del titular, debajo del texto real
+   y en su propia capa: al pasar el marcador solo se redibuja esa capa ligera, no todo el periódico. */
+.hl { position: relative; }
+.hl h2 { position: relative; }
+.headline mark {
+  color: inherit; background: none;
+  padding: 0 .12em; margin: 0 -.06em;
+  /* igual que en la copia roja: así el texto real y el rojo cortan las líneas en el mismo lugar */
+  box-decoration-break: clone; -webkit-box-decoration-break: clone;
+}
+/* El barrido del marcador: una "ventana" (.hl-mask) que se corre de izquierda a derecha
+   mientras el rojo de adentro se corre al revés, así el rojo queda quieto y se va destapando.
+   Son solo movimientos (transform), que el navegador hace en la tarjeta gráfica: fluido en Firefox. */
+.hl-mask {
+  position: absolute; inset: -8px -12px;   /* un poco más grande que el titular (en px: debe empatar exacto con .hl-ink) */
+  overflow: hidden;
+  transform: translateX(-101%);            /* escondido; js/headlines.js lo destapa */
+}
+.hl-ink {
+  position: absolute; inset: 8px 12px;     /* = justo encima del titular real */
+  color: transparent;
+  transform: translateX(101%);
+}
+.hl-ink mark {
+  background-image: linear-gradient(100deg, rgba(196,24,32,.55) 0, rgba(196,24,32,.88) .35em, rgba(196,24,32,.82) calc(100% - .3em), rgba(196,24,32,.5) 100%);
+  background-repeat: no-repeat;
+  background-position: left 62%;
+  background-size: 100% 74%;
+  box-decoration-break: clone; -webkit-box-decoration-break: clone;
+}
+
+/* ---------- texto de relleno (líneas grises, como columnas de noticia) ---------- */
+.body { flex: 1; min-height: 0; overflow: hidden; display: grid; gap: 16px; }
+.v-columns .body  { grid-template-columns: repeat(3, 1fr); }
+.v-photo .body    { grid-template-columns: 1.1fr 1fr; }
+.v-fragment .body { grid-template-columns: repeat(2, 1fr); }
+.v-clipping .body { display: none; }
+.col { display: flex; flex-direction: column; gap: 5px; }
+.col + .col { border-left: 1px solid rgba(0,0,0,.25); padding-left: 14px; }
+.ln { display: block; height: 5px; flex: none; background: rgba(20,19,18,.32); border-radius: 1px; }
+.ln.gap { background: transparent; height: 4px; }
+.deck { display: flex; flex-direction: column; gap: 7px; margin-top: 2px; }
+.deck .ln { height: 8px; background: rgba(20,19,18,.42); }
+
+/* foto en medio tono (puntitos), sin imagen real */
+.photo {
+  position: relative; min-height: 0;
+  background:
+    radial-gradient(circle, rgba(0,0,0,.55) 38%, transparent 40%) 0 0 / 4px 4px,
+    linear-gradient(var(--photo-angle), #8b8a85, #3c3b38 70%, #6e6d68);
+  filter: contrast(1.1);
+  border: 1px solid rgba(0,0,0,.4);
+}
+.photo + .col { border-left: 0; padding-left: 0; }
+
+/* pedacito de la noticia de arriba, cortado */
+.cutoff { display: flex; flex-direction: column; gap: 5px; margin: -6px 0 2px; padding-bottom: 10px; border-bottom: 2px solid var(--ink); }
+
+/* ---------- detalles físicos ---------- */
+.tape {
+  position: absolute; z-index: 3; pointer-events: none;
+  width: clamp(70px, 14vw, 110px); height: 26px;
+  background: rgba(235,228,205,.55);
+  box-shadow: 0 1px 2px rgba(0,0,0,.25);
+  clip-path: polygon(0 8%, 4% 0, 9% 10%, 14% 0, 86% 0, 91% 12%, 96% 0, 100% 9%, 100% 92%, 95% 100%, 90% 88%, 85% 100%, 14% 100%, 8% 90%, 3% 100%, 0 90%);
+}
+.dogear {
+  position: absolute; z-index: 2; pointer-events: none;
+  width: 36px; height: 36px;
+  /* la esquina doblada hacia adentro: se ve la parte de atrás del papel, un poco más oscura */
+  background:
+    linear-gradient(45deg, rgba(0,0,0,.2) 0, rgba(255,255,255,.22) 48%, rgba(0,0,0,.35) 50%, transparent 53%);
+}
+.dogear.tr { top: 0; right: 0; }
+.dogear.bl { bottom: 0; left: 0; transform: rotate(180deg); }
+
+.src {
+  align-self: flex-end; margin-top: auto;
+  position: relative; z-index: 4;
+  font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--ink); opacity: .75;
+  text-decoration: underline; text-underline-offset: 3px;
+  padding: 6px 2px;                       /* área de click más grande */
+}
+.src:hover, .src:focus-visible { opacity: 1; color: var(--red); }
+.clip:not(.top) .src { visibility: hidden; }   /* solo se ve el link de la hoja de hasta arriba */
+.src:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+
+.hint {
+  position: absolute; bottom: 22px; left: 0; right: 0; z-index: 950;
+  text-align: center; font-size: 12px; letter-spacing: .25em; text-transform: uppercase;
+  color: #999; transition: opacity .3s;
+}
+.hint::after { content: " ↓"; display: inline-block; animation: bob 1.2s infinite; }
+@keyframes bob { 50% { transform: translateY(5px); } }
+
+@media (max-width: 520px) {
+  .v-columns .body { grid-template-columns: repeat(2, 1fr); }
+  .v-columns .body .col:nth-child(3) { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #stage.slam, .hint::after { animation: none; }
+  .hl-mask, .hl-ink { transition: none; }
+}
+
+/* ---------- resto del sitio ---------- */
+#content {
+  position: relative; z-index: 1;
+  min-height: 100vh; display: grid; place-items: center;
+  padding: 16px; text-align: center; color: #bbb;
+  background: var(--stage);
+}
+
+.credits {
+  padding: 18px 16px 28px; text-align: center;
+  font-size: 12px; letter-spacing: .08em; color: #8a8a8a;
+  background: var(--stage);
+}
+.credits a { color: #bdbdbd; }
+.credits a:hover, .credits a:focus-visible { color: #fff; }
+
+/* ---------- salida: la foto aparece detrás mientras el viento se lleva los periódicos ---------- */
+.h-photo { position: absolute; inset: 0; pointer-events: none; }
+.h-dim {
+  position: absolute; inset: 0; pointer-events: none;
+  /* oscurece la foto y hace de viñeta en una sola capa (menos capas = más fluido) */
+  background: radial-gradient(ellipse at center, rgba(7,7,7,.55) 40%, rgba(0,0,0,.92) 100%);
+  opacity: 1;                              /* js/headlines.js lo baja a 0 durante la salida */
+  will-change: opacity;
+}
+#stage { z-index: 2; }

@@ -1,0 +1,1057 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Beyond the Headlines</title>
+  <meta name="description" content="Beyond the Headlines: real headlines about party culture in Isla Vista, and what they leave out about UCSB.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Special+Elite&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/headlines.css">
+  <link rel="stylesheet" href="css/intro.css">
+  <link rel="stylesheet" href="css/question.css">
+  <link rel="stylesheet" href="css/story.css">
+  <link rel="stylesheet" href="css/feed.css">
+  <link rel="stylesheet" href="css/carousel.css">
+  <link rel="stylesheet" href="css/story-ig.css">
+  <link rel="stylesheet" href="css/jubi.css">
+  <link rel="stylesheet" href="css/keira.css">
+  <link rel="stylesheet" href="css/ending.css">
+  <link rel="preload" href="images/iv-sunset.jpg" as="image">
+</head>
+<body>
+  <!-- avatar de la cuenta del grupo (UCSB Raccoons): un mapache dibujado, se reusa con <use href="#raccoon"> -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <radialGradient id="rc-bg" cx="50%" cy="35%" r="70%"><stop offset="0" stop-color="#f29a4a"/><stop offset=".6" stop-color="#d9583a"/><stop offset="1" stop-color="#6e2a62"/></radialGradient>
+    </defs>
+    <symbol id="raccoon" viewBox="0 0 64 64">
+      <circle cx="32" cy="32" r="32" fill="url(#rc-bg)"/>
+      <path d="M14 22 18 8l10 9zM50 22 46 8l-10 9z" fill="#8c8f96"/>
+      <path d="M17 19 19 12l5 5zM47 19 45 12l-5 5z" fill="#3a3b40"/>
+      <ellipse cx="32" cy="36" rx="19" ry="16" fill="#c3c6cc"/>
+      <path d="M13 34c4-6 10-7 15-4 2 1 6 1 8 0 5-3 11-2 15 4-4 4-9 5-14 2-2-1-8-1-10 0-5 3-10 2-14-2z" fill="#26272c"/>
+      <circle cx="24" cy="33" r="3.2" fill="#fff"/><circle cx="40" cy="33" r="3.2" fill="#fff"/>
+      <circle cx="24.6" cy="33.4" r="1.6" fill="#111"/><circle cx="39.4" cy="33.4" r="1.6" fill="#111"/>
+      <ellipse cx="32" cy="44" rx="8.5" ry="6" fill="#f2f2f2"/>
+      <ellipse cx="32" cy="41.2" rx="2.8" ry="1.9" fill="#1a1a1d"/>
+      <path d="M29 46q3 2 6 0" stroke="#555" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    </symbol>
+  </svg>
+
+  <!-- 1. Pantalla de entrada -->
+  <div id="gate">
+    <!-- el título aparece primero, solo; luego se desvanece y se escribe la intro -->
+    <h1 class="site-title" id="site-title"><span class="t-small">Beyond the</span><span class="t-big">Headlines</span></h1>
+    <div class="gate-body">
+      <div id="typed" aria-live="polite"></div>
+      <button id="enter" type="button">Enter</button>
+      <p class="gate-note">Sound on · scroll to read</p>
+    </div>
+  </div>
+  <!-- control general de sonido: prender/apagar y volumen -->
+  <div id="sound-ctl" hidden>
+    <button id="mute" type="button" aria-pressed="false" aria-label="Mute sound"><svg class="i-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><svg class="i-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="m17 9 5 6M22 9l-5 6"/></svg></button>
+    <input id="vol" type="range" min="0" max="100" value="85" aria-label="Volume">
+  </div>
+  <!-- reproductor de canciones (js/music.js): nombre, artista, avance y controles; mezcla una canción con la siguiente -->
+  <div id="now-playing" class="player" aria-label="Music player">
+    <p class="pl-hint" hidden>Tap ▶ to play the music</p>
+    <div class="pl-box">
+      <button class="pl-disc" type="button" aria-label="Drag to move the player, tap to show more controls" aria-expanded="false">
+        <span class="pl-vinyl" aria-hidden="true"><i class="pl-label"></i><i class="pl-shine"></i></span>
+      </button>
+      <div class="pl-info" aria-live="polite">
+        <b class="pl-title">The Less I Know The Better</b>
+        <span class="pl-artist">Tame Impala</span>
+      </div>
+      <button class="pl-toggle is-paused" type="button" aria-label="Play"><svg class="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><svg class="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+      <div class="pl-more">
+        <button class="pl-prev" type="button" aria-label="Previous song"><svg viewBox="0 0 24 24"><path d="M6 5v14M18 6 9 12l9 6z"/></svg></button>
+        <button class="pl-next" type="button" aria-label="Next song"><svg viewBox="0 0 24 24"><path d="M18 5v14M6 6l9 6-9 6z"/></svg></button>
+        <label class="pl-vol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg><input type="range" min="0" max="100" value="80" aria-label="Music volume"></label>
+      </div>
+      <span class="pl-bar" aria-hidden="true"><i></i></span>
+    </div>
+  </div>
+  <!-- 2. Una sola escena fija mientras se hace scroll:
+       periódicos que caen → el viento se los lleva → foto en tonos de periódico → la pregunta → regresa el color
+       → las letras se van con el viento (suenan las olas) → la historia sube sobre la foto -->
+  <section id="headlines" aria-label="News headlines and the question they leave out">
+    <div class="sticky">
+      <!-- la foto en blanco y negro: está debajo de los periódicos desde el principio -->
+      <div class="h-photo">
+        <div class="q-photo q-bw" role="img" aria-label="Sunset over the beach in Isla Vista, with people walking along the shore"></div>
+        <div class="q-photo q-color" aria-hidden="true"></div>
+        <div class="q-shade" aria-hidden="true"></div>
+        <!-- oscurece la foto cuando entra la historia, para que se lea bien -->
+        <div class="story-dim" aria-hidden="true"></div>
+      </div>
+      <!-- oscurece la foto (con viñeta) mientras caen los periódicos; se aclara cuando el viento se los lleva -->
+      <div class="h-dim" aria-hidden="true"></div>
+      <div id="stage"></div>
+      <div class="q-text">
+        <h2 id="q-title" class="q-title">But what do these headlines <mark>leave out?</mark></h2>
+        <p class="q-answer">Headlines don't show the <span class="sunset">color</span> of what UCSB is.</p>
+      </div>
+      <p class="q-credit">Photo: Yrianna</p>
+      <div class="hint" id="hint">Scroll</div>
+      <!-- pausa: al terminar la primera parte todo se va a negro (las olas siguen sonando) -->
+      <div class="to-black" aria-hidden="true"></div>
+    </div>
+
+    <!-- espacio de scroll para la escena fija (su altura la pone js/headlines.js) -->
+    <div class="scene-spacer" aria-hidden="true"></div>
+
+    <!-- 3. Primera parte de la historia: sube sobre la foto mientras la escena sigue fija -->
+    <article class="story" id="story" aria-labelledby="story-label" data-end="blackout">
+      <!-- el texto se queda fijo en la pantalla mientras las palabras se van encendiendo con el scroll -->
+      <div class="story-pin">
+      <p class="story-label" id="story-label">Part One</p>
+      <p class="story-p story-lead">If you’ve heard of UCSB, you’ve probably heard the phrase, <mark>“party school.”</mark> Maybe you never thought too deeply about what it means. But when you’re deciding where to spend the next few years of your life, those words can shape your expectations before you’ve even moved in.</p>
+      <p class="story-p">For some, that reputation could promise the social life they’re looking for. For others, it raises questions about whether they’d fit in or whether UCSB is the right place for the future they’re working towards.</p>
+      </div>
+    </article>
+  </section>
+
+  <!-- 4. "Hear us out": pausa en negro → la frase sobre una foto del grupo → se abre un celular con una red social
+       (la segunda parte de la historia son posts del grupo) → se cierra y aparece la nueva pregunta -->
+  <section id="feed" aria-label="Hear us out">
+    <!-- fondo: foto del grupo + la frase "hear us out" + la pregunta final (se queda fijo) -->
+    <div class="feed-bg layer-sticky">
+      <div class="feed-photo" role="img" aria-label="Friends sharing dinner together at night"></div>
+      <div class="feed-shade" aria-hidden="true"></div>
+      <p class="big-line" id="hear">And if this is you, or you’re simply here for the vibes, <mark>hear us out.</mark></p>
+      <p class="feed-credit">Photo: Keira</p>
+    </div>
+
+    <!-- la nueva publicación: el feed se "recarga" y aparece un carrusel de ucsb.raccoons (js/feed.js + js/carousel.js) -->
+    <div class="newpost-layer layer-sticky">
+      <div class="refresh" aria-hidden="true"><span class="spinner"></span></div>
+      <div class="new-pill" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg> New post
+      </div>
+      <div class="skeleton" aria-hidden="true">
+        <div class="sk-head"><span class="sk-circle"></span><span class="sk-line"></span></div>
+        <div class="sk-photo"></div>
+        <span class="sk-line"></span><span class="sk-line short"></span>
+      </div>
+
+      <button class="st-notif" type="button">
+        <span class="ph ph-avatar" aria-hidden="true"></span>
+        <span class="st-notif-text"><b>Olivia</b> mentioned you in her story.</span>
+        <span class="st-notif-cta" aria-hidden="true">View</span>
+      </button>
+      <article class="np" aria-label="New post from ucsb.raccoons: What brought you here? What made you stay?">
+        <header class="post-head">
+          <svg class="avatar" viewBox="0 0 64 64" aria-hidden="true"><use href="#raccoon"/></svg>
+          <span><b>ucsb.raccoons</b><small>UC Santa Barbara</small></span>
+          <button class="music" type="button" data-music="sunny" data-song aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
+            <span class="music-name">The Less I Know The Better · Tame Impala</span>
+            <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+          </button>
+        </header>
+
+        <div class="carousel">
+          <div class="track" tabindex="0" role="group" aria-roledescription="carousel" aria-label="Swipe or use the arrows to see more">
+            <section class="slide slide-photo slide-title" aria-roledescription="slide" aria-label="1 of 9">
+              <img src="images/slides/storke-sunset.jpg" alt="Storke Tower at sunset" width="720" height="900">
+              <span class="credit">Photo: Claudia</span>
+              <h2 class="slide-q"><span class="q1">What brought you here?</span> <span class="q2"><span class="hl">What made you stay?</span></span></h2>
+            </section>
+            <section class="slide slide-photo" aria-roledescription="slide" aria-label="2 of 9">
+              <img src="images/slides/coast.jpg" alt="The coast next to campus on a sunny day" width="720" height="900" loading="lazy">
+              <span class="credit">Photo: Disson</span>
+              <p class="slide-text">We mentioned that many know this school as a <mark>party school</mark>. But what else draws students from every corner of the world to this coastal campus?</p>
+            </section>
+            <section class="slide slide-plain" aria-roledescription="slide" aria-label="3 of 9">
+              <p class="slide-text">We all have different reasons for being here, and our interviewees aren’t the exception.</p>
+            </section>
+            <section class="slide slide-photo" aria-roledescription="slide" aria-label="4 of 9">
+              <img src="images/slides/campus-dusk.jpg" alt="UCSB campus at dusk with Storke Tower" width="720" height="900" loading="lazy">
+              <span class="credit">Photo: Claudia</span>
+              <p class="slide-text">Olivia, who recently graduated and is from out of state, mentioned that she chose UCSB because of how different it felt from her own hometown in New York.</p>
+            </section>
+            <section class="slide slide-photo" aria-roledescription="slide" aria-label="5 of 9">
+              <img src="images/disson/pizza-crop.jpg" alt="Disson (in the mask) with friends from his club, holding pizza boxes" width="700" height="875" loading="lazy">
+              <span class="credit">Photo: Disson</span>
+              <p class="slide-text">Others, like Jubi and Disson, mentioned different sides of UCSB that caught their attention, from the weather to the opportunity to grow up personally!</p>
+            </section>
+            <section class="slide slide-plain" aria-roledescription="slide" aria-label="6 of 9">
+              <p class="slide-text">But, let’s be honest. Choosing a place is one thing. But finding what makes you want to stay or in Jubi’s case <mark class="gold">come back</mark> is another.</p>
+            </section>
+            <section class="slide slide-photo" aria-roledescription="slide" aria-label="7 of 9">
+              <img src="images/disson/classroom.jpg" alt="Students in a classroom on campus" width="960" height="720" loading="lazy">
+              <span class="credit">Photo: Disson</span>
+              <p class="slide-text">From friends and opportunities, there is so much more at UCSB than meets the eye.</p>
+            </section>
+            <section class="slide slide-chat" aria-roledescription="slide" aria-label="8 of 9">
+              <div class="chat"><span class="typing" aria-hidden="true"><i></i><i></i><i></i></span><p class="bubble">But we will get there step by step!</p></div>
+            </section>
+            <section class="slide slide-chat" aria-roledescription="slide" aria-label="9 of 9">
+              <div class="chat"><span class="typing" aria-hidden="true"><i></i><i></i><i></i></span><p class="bubble">So what drew people to even <mark class="gold">apply?</mark></p></div>
+            </section>
+          </div>
+          <span class="counter" aria-hidden="true">1/9</span>
+          <button class="nav prev" type="button" aria-label="Previous slide"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></button>
+          <button class="nav next" type="button" aria-label="Next slide"><svg viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg></button>
+        </div>
+
+        <div class="post-actions np-actions" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.6 3.3 5 6.8 5c2 0 3.5 1.2 5.2 3.1C13.7 6.2 15.2 5 17.2 5c3.5 0 5.6 3.6 4.3 6.8C19.5 16.4 12 21 12 21z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3.3-6.5L21 4l-1 4.4A8 8 0 0 1 20 12z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M21 3 3 10.5l7 2.5 2.5 7L21 3zM10 13l11-10"/></svg>
+          <span class="dots"></span>
+          <svg class="save" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
+        </div>
+        <p class="caption np-caption"><b>ucsb.raccoons</b> What brought you here? What made you stay? Swipe to hear from the students we talked to.</p>
+      </article>
+    </div>
+
+    <!-- el celular: el fondo de alrededor (con un hueco en la pantalla), el marco, la barra de arriba y la de abajo.
+         Los posts pasan por debajo con el scroll normal y solo se ven por la pantalla del celular. -->
+    <div class="phone-layer layer-sticky" aria-hidden="true">
+      <div class="phone-around"><div class="feed-photo"></div><div class="feed-shade"></div></div>
+      <div class="phone">
+        <div class="app-top">
+          <span class="app-name">Beyond the Headlines</span>
+          <span class="app-icons">
+            <svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.6 3.3 5 6.8 5c2 0 3.5 1.2 5.2 3.1C13.7 6.2 15.2 5 17.2 5c3.5 0 5.6 3.6 4.3 6.8C19.5 16.4 12 21 12 21z"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M21 3 3 10.5l7 2.5 2.5 7L21 3zM10 13l11-10"/></svg>
+          </span>
+        </div>
+        <div class="app-bottom">
+          <svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+          <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>
+          <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m10 9 5 3-5 3z"/></svg>
+          <svg class="me" viewBox="0 0 64 64" aria-hidden="true"><use href="#raccoon"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- historia de Olivia: nos etiquetó en su historia (js/olivia.js). Fotos de Olivia: marcos grises hasta que lleguen. -->
+    <div class="story-layer layer-sticky">
+      <div class="st-stage">
+      <div class="st-view st-olivia" role="region" aria-roledescription="story" aria-label="Olivia's story">
+        <div class="st-bars"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
+        <header class="st-head">
+          <span class="ph ph-avatar" role="img" aria-label="Photo coming soon"></span>
+          <b>Olivia</b>
+          <button class="music" type="button" data-music="olivia" data-song aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
+            <span class="music-name">Original audio</span>
+            <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+          </button>
+        </header>
+
+        <section class="st-frame st-f1">
+          <div class="route" aria-hidden="true">
+            <!-- maqueta 3D en miniatura: el mapa de Estados Unidos acostado (inclinado), con grosor,
+                 los edificios de Nueva York y las palmeras de Santa Bárbara "de pie", y el avión volando por encima -->
+            <div class="map3d">
+              <svg class="m-layer m-edge" style="--z:-6" viewBox="0 0 320 207"><use href="#usa-shape"/></svg>
+              <svg class="m-layer m-edge" style="--z:-4" viewBox="0 0 320 207"><use href="#usa-shape"/></svg>
+              <svg class="m-layer m-edge" style="--z:-2" viewBox="0 0 320 207"><use href="#usa-shape"/></svg>
+              <svg class="m-layer m-top" viewBox="0 0 320 207">
+                <defs>
+                  <path id="usa-shape" d="M25.7 12.2L33.5 10L167.5 28.8L167.4 26L170.2 30.9L177.9 31.4L185.9 35.1L194.7 34.9L200.9 38.8L210.8 43L220.4 43.4L226.3 46.3L232.6 50.5L234.4 67.2L232.3 74.9L243.1 71.1L252.9 65.7L252 62.1L264.7 57.4L270.3 46.5L287.6 41.6L290 38.7L291.7 27.7L294 21.4L299 20.7L301.4 21.8L304.4 31.5L310 35.9L302.2 42.1L296.6 49L295.6 55.3L297.5 60.1L301.3 62L299.3 64.9L294.8 66.9L293 69.8L287.7 74L282.6 76.3L283.4 79.5L280.4 88.9L279.6 90.2L280.5 93L277.6 102.6L282.1 112.2L283 116.4L278 121.3L271 128.6L264.3 135.1L256 144.6L253.9 155.3L255.5 161L261.6 171L267.4 182.5L266.6 193.6L262.1 195L256.4 188.6L249.2 179.5L247.1 169.5L240.5 163.1L236.1 162.9L230.1 165.8L222.7 161.5L213.3 162.4L203.4 164.6L206.5 172.4L200.2 172.8L191.8 170.3L177.2 169.4L171.6 171.7L159.5 179.7L154.3 186.1L155.8 196.6L143 193.1L140.7 185.1L135.8 179.1L129.4 167.9L123.1 167.5L118.3 172.9L110.4 167.9L98.9 151.1L88.6 149.6L88.2 152.9L70.4 150.3L49.6 137.9L50.5 136.4L36 134.7L35.7 130.4L30.4 123.9L30.2 122.3L26.4 120.3L23.9 117.8L19.6 116.3L19.7 112.9L18.8 107.3L15.6 98.9L14.7 89.5L13 85.2L10.7 79.1L10 68.2L12.9 64.5L14.5 57.3L14.2 51.1L19.2 43.5L24.9 28.5L25.6 22.7Z"/>
+                  <linearGradient id="land" x1="0" x2="1" y1="0" y2="0">
+                    <stop offset="0" stop-color="#6b4a33"/><stop offset=".35" stop-color="#4a4038"/><stop offset="1" stop-color="#2f3a52"/>
+                  </linearGradient>
+                  <!-- la ruta punteada se "dibuja" detrás del avión: una máscara que va creciendo -->
+                  <mask id="route-reveal" maskUnits="userSpaceOnUse" x="0" y="-20" width="320" height="240">
+                    <path class="route-mask" d="M287 73C205 15 95 30 23 117.5" pathLength="1"/>
+                  </mask>
+                </defs>
+                <use class="usa" href="#usa-shape"/>
+                <path class="route-line" id="plane-shadow-fly-path" d="M287 73C205 15 95 30 23 117.5" mask="url(#route-reveal)"/>
+                <circle class="route-dot ny" cx="287" cy="73" r="4"/>
+                <circle class="route-dot sb" cx="23" cy="117.5" r="4.5"/>
+                <!-- sombra del avión sobre el mapa -->
+                <g class="plane plane-shadow"><path d="M11 0C11-1.2 9-1.8 7-1.8H2L-3-11h-3l3 9.2h-4l-2-3.2h-2l1 3.8v2.4l-1 3.8h2l2-3.2h4L-6 11h3l5-9.2h5C9 1.8 11 1.2 11 0Z" transform="scale(.75)"/><animateMotion id="plane-shadow-fly" dur="2.6s" begin="indefinite" fill="freeze" rotate="auto" calcMode="spline" keyTimes="0;1" keyPoints="0;1" keySplines=".45 0 .4 1"><mpath href="#plane-shadow-fly-path"/></animateMotion></g>
+              </svg>
+              <!-- el avión va "en el aire": esta capa sube y baja durante el vuelo (js/olivia.js lo lanza) -->
+              <svg class="m-layer m-air" viewBox="0 0 320 207">
+                <path id="plane-fly-path" d="M287 73C205 15 95 30 23 117.5" fill="none"/>
+                <g class="plane"><path d="M11 0C11-1.2 9-1.8 7-1.8H2L-3-11h-3l3 9.2h-4l-2-3.2h-2l1 3.8v2.4l-1 3.8h2l2-3.2h4L-6 11h3l5-9.2h5C9 1.8 11 1.2 11 0Z" transform="scale(.75)"/><animateMotion id="plane-fly" dur="2.6s" begin="indefinite" fill="freeze" rotate="auto" calcMode="spline" keyTimes="0;1" keyPoints="0;1" keySplines=".45 0 .4 1"><mpath href="#plane-fly-path"/></animateMotion></g>
+              </svg>
+              <div class="pin pin-ny" style="left:89.69%;top:35.27%">
+                <div class="stand">
+                  <span class="chip">Long Island, New York</span>
+                  <svg class="skyline" viewBox="0 0 44 34">
+                    <defs><pattern id="win" width="2.5" height="3" patternUnits="userSpaceOnUse"><rect width="2.5" height="3" fill="#c9d3e3"/><rect x=".6" y=".8" width="1.1" height="1.2" fill="#ffd77a"/></pattern></defs>
+                    <g class="bld" style="--i:0"><rect x="2" y="22" width="6" height="12" fill="url(#win)"/><rect x="6.4" y="22" width="1.6" height="12" fill="rgba(20,24,40,.45)"/></g><g class="bld" style="--i:1"><rect x="8.5" y="14" width="5" height="20" fill="url(#win)"/><rect x="11.9" y="14" width="1.6" height="20" fill="rgba(20,24,40,.45)"/></g><g class="bld" style="--i:2"><rect x="14" y="5" width="6" height="29" fill="url(#win)"/><rect x="18.4" y="5" width="1.6" height="29" fill="rgba(20,24,40,.45)"/></g><g class="bld" style="--i:3"><rect x="20.5" y="18" width="6" height="16" fill="url(#win)"/><rect x="24.9" y="18" width="1.6" height="16" fill="rgba(20,24,40,.45)"/></g><g class="bld" style="--i:4"><rect x="27" y="11" width="5" height="23" fill="url(#win)"/><rect x="30.4" y="11" width="1.6" height="23" fill="rgba(20,24,40,.45)"/></g><g class="bld" style="--i:5"><rect x="32.5" y="21" width="6" height="13" fill="url(#win)"/><rect x="36.9" y="21" width="1.6" height="13" fill="rgba(20,24,40,.45)"/></g><g class="bld" style="--i:6"><rect x="39" y="25" width="4" height="9" fill="url(#win)"/><rect x="41.4" y="25" width="1.6" height="9" fill="rgba(20,24,40,.45)"/></g><path class="bld-ant" d="M17 5V0"/>
+                  </svg>
+                </div>
+              </div>
+              <div class="pin pin-sb" style="left:7.19%;top:56.76%">
+                <div class="stand">
+                  <span class="chip">UCSB · Santa Barbara, CA</span>
+                  <span class="ca-sun"></span>
+                  <svg class="palms" viewBox="-10 0 60 34"><g transform="translate(4 34) scale(1.35)"><g class="palm-in" style="--i:0"><path class="trunk" d="M0 0Q1-8 3-15"/><path class="frond" d="M3-15q-5-3-9 1M3-15q-4-5-9-4M3-15q4-5 9-3M3-15q5-2 8 3M3-15q1-5 3-7"/></g></g><g transform="translate(22 34) scale(1.05)"><g class="palm-in" style="--i:1"><path class="trunk" d="M0 0Q1-8 3-15"/><path class="frond" d="M3-15q-5-3-9 1M3-15q-4-5-9-4M3-15q4-5 9-3M3-15q5-2 8 3M3-15q1-5 3-7"/></g></g><g transform="translate(33 34) scale(0.8)"><g class="palm-in" style="--i:2"><path class="trunk" d="M0 0Q1-8 3-15"/><path class="frond" d="M3-15q-5-3-9 1M3-15q-4-5-9-4M3-15q4-5 9-3M3-15q5-2 8 3M3-15q1-5 3-7"/></g></g></svg>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="st-text">Let’s start with Olivia. She is a recent graduate, and comes from out of state. Her original hometown is Long Island, New York. So, we could expect that moving to California would be a huge move for anyone. When we asked her about why she decided to come here, she said that she “wanted to leave her town and go far.” Moreover, she said that UCSB’s academics were one of the top ranking schools which ultimately made her decide to apply to this specific UC campus.</p>
+        </section>
+
+        <section class="st-frame st-f2 st-quote">
+          <img class="st-bg" src="images/group/yrianna-06.jpg" alt="The lagoon and the ocean next to campus on a sunny day" width="768" height="1024" loading="lazy">
+          <span class="credit">Photo: Yrianna</span>
+          <div class="ph ph-polaroid" role="img" aria-label="Photo coming soon"><span>Photo coming soon</span></div>
+          <blockquote class="quote">“I applied, then I visited, and loved the campus. The beach was so close and it was so warm, which was so different from New York.”</blockquote>
+        </section>
+
+        <section class="st-frame st-f3">
+          <div class="ph ph-photo" role="img" aria-label="Photo coming soon"><span>Photo coming soon</span></div>
+          <p class="st-text">Her time at UCSB consisted of many challenges from academics to a new home, but there was so much to her experience here as well. She joined the Chinese Student Union along with a research lab. The various things the campus has to offer had made her stay and ultimately become the person who she is today, pursuing her further education.</p>
+        </section>
+
+        <section class="st-frame st-f4 st-quote">
+          <div class="ph ph-full" role="img" aria-label="Photo coming soon"><span>Photo coming soon</span></div>
+          <blockquote class="quote">“I never regret choosing UCSB. It gave me many friends and so many more memories, and now I am working full time and preparing for medical school applications.”</blockquote>
+        </section>
+
+        <!-- tocar a los lados (celular) o flechas (computadora) para avanzar / regresar -->
+        <p class="st-hint" aria-hidden="true">Tap → to continue</p>
+        <button class="st-tap st-prev" type="button" aria-label="Previous"></button>
+        <button class="st-tap st-next" type="button" aria-label="Next"></button>
+        <button class="st-arrow st-prev" type="button" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></button>
+        <button class="st-arrow st-next" type="button" aria-label="Next"><svg viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg></button>
+      </div>
+      <!-- historia de Breck: entra girando como cubo al terminar la de Olivia (js/olivia.js) -->
+      <div class="st-view st-breck" role="region" aria-roledescription="story" aria-label="Breck's story">
+        <div class="st-bars"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
+        <header class="st-head">
+          <img class="st-avatar" src="images/people/breck.jpg" alt="" width="720" height="900">
+          <b>Breck</b>
+          <button class="music" type="button" data-music="olivia" data-song aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
+            <span class="music-name">Original audio</span>
+            <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+          </button>
+        </header>
+
+        <section class="st-frame br-f1">
+          <span class="credit">Photo: Breck</span>
+          <img class="st-bg" src="images/people/breck.jpg" alt="" width="720" height="900" loading="lazy">
+          <h3 class="br-q">Did people’s perception of the school change when coming here?</h3>
+          <div class="br-ask">
+            <img class="br-ring" src="images/people/breck.jpg" alt="Breck Boyd" width="720" height="900" loading="lazy">
+            <p>Lets ask a first year student: Breck Boyd</p>
+          </div>
+        </section>
+
+        <section class="st-frame br-f2">
+          <span class="credit">Photo: Breck</span>
+          <img class="st-bg" src="images/people/breck.jpg" alt="Breck Boyd in a black hoodie, smiling" width="720" height="900" loading="lazy">
+          <h3 class="br-name">Breck Boyd (first year)</h3>
+          <p class="st-text">As an incoming freshman, the school’s reputation of being a “party school” was in the back of his mind, but that quickly changed after spending his first weeks here. His first weeks started well before the school year, so that could be a reason Breck wasn’t worried about getting distracted from school or his athletic goals. Even when school started Breck had no problems staying out of trouble and finding a good balance between work and leisure.</p>
+        </section>
+
+        <section class="st-frame br-f3">
+          <span class="credit">Photo: Will</span>
+          <img class="st-bg" src="images/jubi/iv-deputies.jpg" alt="Sheriff's deputies standing in front of a house in Isla Vista while students watch from behind the fence" width="1050" height="1400" loading="lazy">
+          <p class="st-text">After getting on campus Breck started to learn about a ton of stories that alumni and older students would tell him. Mostly about the school and how out of control the parties would get including Deltopia, where some seniors and juniors had seen a dead body being carried out of a frat party next door.</p>
+        </section>
+
+        <section class="st-frame br-f4 st-quote">
+          <span class="credit">Photo: Will</span>
+          <img class="st-bg" src="images/jubi/team-summit.jpg" alt="A big group of students posing together on a mountain top above the clouds" width="1050" height="1400" loading="lazy">
+          <blockquote class="quote">“I didn’t hear many crazy stories when I was deciding whether to commit here. When I got here though some of my teammates told me wild we used to do on the team a while ago. It seems like the partying culture has died down compared to what it used to be.”</blockquote>
+        </section>
+
+        <p class="st-hint" aria-hidden="true">Tap → to continue</p>
+
+        <button class="st-tap st-prev" type="button" aria-label="Previous"></button>
+        <button class="st-tap st-next" type="button" aria-label="Next"></button>
+        <button class="st-arrow st-prev" type="button" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></button>
+        <button class="st-arrow st-next" type="button" aria-label="Next"><svg viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg></button>
+      </div>
+      </div>
+    </div>
+
+    <!-- espacio para la frase y para que se abra el celular (su altura la pone js/feed.js) -->
+    <div class="feed-spacer feed-spacer-start" aria-hidden="true"></div>
+
+    <!-- el feed: historias de cada quien y los posts con la segunda parte de la historia -->
+    <div class="posts" aria-label="Part Two">
+      <!-- perfil de la cuenta del grupo -->
+      <div class="profile">
+        <svg class="profile-pic" viewBox="0 0 64 64" aria-hidden="true"><use href="#raccoon"/></svg>
+        <div class="profile-text">
+          <b>UCSB Raccoons</b>
+          <small>@ucsb.raccoons</small>
+          <span>Beyond the Headlines · UC Santa Barbara</span>
+        </div>
+      </div>
+      <!-- historias destacadas de la cuenta -->
+      <div class="stories" aria-hidden="true">
+        <span class="story-ring"><img src="images/avatars/campus.jpg" alt=""><b>campus</b></span>
+        <span class="story-ring"><img src="images/avatars/sunsets.jpg" alt=""><b>sunsets</b></span>
+        <span class="story-ring"><img src="images/avatars/iv.jpg" alt=""><b>IV</b></span>
+        <span class="story-ring"><img src="images/avatars/beach.jpg" alt=""><b>beach</b></span>
+        <span class="story-ring"><img src="images/avatars/nights.jpg" alt=""><b>nights</b></span>
+      </div>
+
+      <article class="post">
+        <header class="post-head"><svg class="avatar" viewBox="0 0 64 64" aria-hidden="true"><use href="#raccoon"/></svg><span><b>ucsb.raccoons</b><small>UC Santa Barbara</small></span>
+          <button class="music" type="button" data-song aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
+            <span class="music-name">The Less I Know The Better · Tame Impala</span>
+            <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+          </button>
+        </header>
+        <div class="media">
+          <img class="post-photo" src="images/posts/everyday.jpg" alt="A student sitting outside on campus with a laptop" width="720" height="900" loading="lazy" decoding="async">
+          <span class="credit">Photo: Claudia</span>
+        </div>
+        <div class="post-actions" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.6 3.3 5 6.8 5c2 0 3.5 1.2 5.2 3.1C13.7 6.2 15.2 5 17.2 5c3.5 0 5.6 3.6 4.3 6.8C19.5 16.4 12 21 12 21z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3.3-6.5L21 4l-1 4.4A8 8 0 0 1 20 12z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M21 3 3 10.5l7 2.5 2.5 7L21 3zM10 13l11-10"/></svg>
+          <svg class="save" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
+        </div>
+        <p class="caption"><b>ucsb.raccoons</b> We are students here, too, and there’s a lot of our everyday life that never shows up in those headlines. It feels strange to see the place we share described in ways that leave so much of our experience out. So we wanted to look closer and find answers.</p>
+      </article>
+
+      <article class="post">
+        <header class="post-head"><svg class="avatar" viewBox="0 0 64 64" aria-hidden="true"><use href="#raccoon"/></svg><span><b>ucsb.raccoons</b><small>Isla Vista, California</small></span>
+          <button class="music" type="button" data-song aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
+            <span class="music-name">The Less I Know The Better · Tame Impala</span>
+            <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+          </button>
+        </header>
+        <div class="media">
+          <img class="post-photo" src="images/posts/crowd.jpg" alt="A packed crowd of students at a UCSB game" width="720" height="900" loading="lazy" decoding="async">
+          <span class="credit">Photo: Keira</span>
+        </div>
+        <div class="post-actions" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.6 3.3 5 6.8 5c2 0 3.5 1.2 5.2 3.1C13.7 6.2 15.2 5 17.2 5c3.5 0 5.6 3.6 4.3 6.8C19.5 16.4 12 21 12 21z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3.3-6.5L21 4l-1 4.4A8 8 0 0 1 20 12z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M21 3 3 10.5l7 2.5 2.5 7L21 3zM10 13l11-10"/></svg>
+          <svg class="save" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
+        </div>
+        <p class="caption"><b>ucsb.raccoons</b> We found the <mark>party school</mark> label in articles published years apart, from the <a href="https://www.independent.com/2010/04/21/ucsb-makes-playboys-top-party-school-list/" target="_blank" rel="noopener">Santa Barbara Independent</a> in 2010 to <a href="https://www.sfgate.com/centralcoast/article/santa-barbara-party-school-21297546.php" target="_blank" rel="noopener">SFGATE</a> in 2026. From party-school rankings and crackdowns on Deltopia, these headlines put partying right at the center of how UCSB is introduced to others.</p>
+      </article>
+
+      <article class="post">
+        <header class="post-head"><svg class="avatar" viewBox="0 0 64 64" aria-hidden="true"><use href="#raccoon"/></svg><span><b>ucsb.raccoons</b><small>UC Santa Barbara</small></span>
+          <button class="music" type="button" data-song aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
+            <span class="music-name">The Less I Know The Better · Tame Impala</span>
+            <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+          </button>
+        </header>
+        <div class="media">
+          <img class="post-photo" src="images/posts/class.jpg" alt="Students working on laptops in a UCSB classroom" width="720" height="900" loading="lazy" decoding="async">
+          <span class="credit">Photo: Disson</span>
+        </div>
+        <div class="post-actions" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.6 3.3 5 6.8 5c2 0 3.5 1.2 5.2 3.1C13.7 6.2 15.2 5 17.2 5c3.5 0 5.6 3.6 4.3 6.8C19.5 16.4 12 21 12 21z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3.3-6.5L21 4l-1 4.4A8 8 0 0 1 20 12z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M21 3 3 10.5l7 2.5 2.5 7L21 3zM10 13l11-10"/></svg>
+          <svg class="save" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
+        </div>
+        <p class="caption"><b>ucsb.raccoons</b> However, when we looked at <a href="https://drive.google.com/file/d/12j61-rqvaJv02h8FtZU6su0H_xMbkkOg/view?usp=sharing" target="_blank" rel="noopener">UCSB’s 2024 undergraduate experience survey</a>, we found another part of the puzzle. According to this survey <mark class="gold">91%</mark> of respondents were at least somewhat satisfied with their overall academic experience. That made us wonder about everything that those headlines and stereotypes leave out and what students would tell us if we gave them the space.</p>
+      </article>
+
+      <article class="post">
+        <header class="post-head"><svg class="avatar" viewBox="0 0 64 64" aria-hidden="true"><use href="#raccoon"/></svg><span><b>ucsb.raccoons</b><small>UC Santa Barbara</small></span>
+          <button class="music" type="button" data-song aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
+            <span class="music-name">The Less I Know The Better · Tame Impala</span>
+            <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+          </button>
+        </header>
+        <div class="media">
+          <img class="post-photo" src="images/posts/stories.jpg" alt="Students gathered together in a room" width="720" height="900" loading="lazy" decoding="async">
+          <span class="credit">Photo: Brooklyn</span>
+        </div>
+        <div class="post-actions" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.6 3.3 5 6.8 5c2 0 3.5 1.2 5.2 3.1C13.7 6.2 15.2 5 17.2 5c3.5 0 5.6 3.6 4.3 6.8C19.5 16.4 12 21 12 21z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3.3-6.5L21 4l-1 4.4A8 8 0 0 1 20 12z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M21 3 3 10.5l7 2.5 2.5 7L21 3zM10 13l11-10"/></svg>
+          <svg class="save" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
+        </div>
+        <p class="caption"><b>ucsb.raccoons</b> We knew that the survey gave us a broader picture, but, if we wanted to understand those numbers we needed to dive deeper and hear the stories behind them. Therefore, we went beyond the stereotypes and asked other students about their experiences.</p>
+      </article>
+    </div>
+
+    <!-- espacio mientras se ve la nueva publicación (su altura la pone js/feed.js) -->
+    <div class="feed-spacer feed-spacer-end" aria-hidden="true"></div>
+    <!-- espacio de scroll para la historia de Olivia (cada pantalla de la historia tiene su tramo; altura en js/olivia.js) -->
+    <div class="feed-spacer story-spacer" aria-hidden="true"></div>
+  </section>
+
+  <!-- 5. Jubi: llega un mensaje suyo → el chat → su historia en scroll (js/jubi.js, css/jubi.css) -->
+  <main id="content">
+    <section id="jubi" class="jubi" aria-label="Jubi's story">
+
+      <!-- el mensaje: notificación → chat → su retrato junto a su frase -->
+      <div class="dm-scene" data-scene="app">
+        <div class="dm-sticky">
+          <button class="dm-notif" type="button">
+            <img class="dm-av" src="images/people/jubi-couch.jpg" alt="" width="720" height="900">
+            <span class="dm-notif-text"><b>Jubi</b> sent you a message</span>
+            <span class="dm-notif-cta">View</span>
+          </button>
+          <div class="dm-chat" aria-hidden="true">
+            <header class="dm-head">
+              <svg class="dm-back" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg>
+              <img class="dm-av" src="images/people/jubi-couch.jpg" alt="" width="720" height="900">
+              <b>Jubi</b>
+            </header>
+            <div class="dm-thread">
+              <span class="dm-day">Today</span>
+              <span class="dm-typing"><i></i><i></i><i></i></span>
+              <img class="dm-photo" src="images/people/jubi-red.jpg" alt="" width="720" height="900">
+              <p class="dm-bubble">“I just think there’s more to it than that”</p>
+            </div>
+            <footer class="dm-input">Message…</footer>
+          </div>
+          <!-- el retrato aparece junto a su frase -->
+          <div class="jb-hero">
+            <figure class="jb-portrait-wrap"><img class="jb-portrait" src="images/people/jubi-couch.jpg" alt="Portrait of Jubi" width="720" height="900"><span class="credit">Photo: Jubi</span></figure>
+            <blockquote class="jb-quote">
+              <p>“I just think there’s more to it than that”</p>
+              <cite>-Jubi, fourth year UCSB student.</cite>
+            </blockquote>
+          </div>
+        </div>
+      </div>
+
+      <div class="jb-read">
+        <div class="jb-media">
+          <img class="jb-img" data-k="a" data-credit="Jubi" src="images/people/jubi-sun.jpg" alt="Jubi sitting on a playground bench on campus" width="720" height="900" loading="lazy">
+          <img class="jb-img" data-k="b" data-credit="Yrianna" src="images/group/yrianna-13.jpg" alt="A dirt path with stepping stones through tall grass" width="768" height="1024" loading="lazy">
+        </div>
+        <div class="jb-text">
+          <p class="jb-p" data-media="a" data-scene="campus">However, some people’s path’s at UCSB are different. Meet Jubiley Aguilar, better known as “Jubi,” is a fourth year Global Studies student and founder of Juju, which is one of the K-pop dance teams inside UCSB!</p>
+          <p class="jb-p" data-media="b" data-scene="campus">Her first stay at UCSB lasted about 2 weeks. She left, took some classes at community college,  and eventually came back as a transfer student. Her journey inside UCSB wasn’t easy. It turned out to be very complicated, forcing her to figure a different path to pursue education. But even with the difficulties, she decided to return.</p>
+        </div>
+      </div>
+
+      <!-- pregunta inmersiva: la foto regresa al color -->
+      <div class="jb-question" data-scene="waves">
+        <div class="jb-q-sticky">
+          <img class="jb-q-img jb-q-bw" src="images/jubi/beach-sunset-bw.jpg" alt="" width="1800" height="1350">
+          <img class="jb-q-img jb-q-color" src="images/jubi/beach-sunset.jpg" alt="The ocean at sunset next to campus" width="1800" height="1350">
+          <span class="credit">Photo: Will</span>
+          <div class="jb-q-shade"></div>
+          <h2 class="jb-q-title">So, what made her want to <mark>return?</mark></h2>
+        </div>
+      </div>
+
+      <div class="jb-read">
+        <div class="jb-media">
+          <img class="jb-img" data-k="c" data-credit="Yrianna" src="images/group/yrianna-02.jpg" alt="A food stand on a sunny day near campus" width="768" height="1024" loading="lazy">
+          <img class="jb-img" data-k="e" data-credit="Jubi" src="images/people/jubi-concert.jpg" alt="Jubi in a crowd at a concert" width="720" height="900" loading="lazy">
+          <img class="jb-img" data-k="f" data-credit="Yrianna" src="images/group/yrianna-04.jpg" alt="The sun setting over the ocean next to campus" width="1050" height="1400" loading="lazy">
+          <img class="jb-img" data-k="h" data-credit="Jubi" src="images/people/jubi-wall.jpg" alt="Jubi standing in front of a concrete wall" width="720" height="900" loading="lazy">
+          <img class="jb-img" data-k="i" data-credit="Yrianna" src="images/group/yrianna-11.jpg" alt="A street lamp glowing under the trees at night" width="1050" height="1400" loading="lazy">
+          <img class="jb-img" data-k="j" data-credit="Jubi" src="images/people/jubi-concert-2.jpg" alt="Jubi taking a selfie with others in a crowd" width="720" height="900" loading="lazy">
+        </div>
+        <div class="jb-text">
+          <p class="jb-p" data-media="c" data-scene="campus">When we asked what made her want to return, she went back to those two first weeks she experienced as a freshman. She told us she already had a job at Portola, working with people, food and tons of other students. She said she started making friends right away, including international students from Japan and India.</p>
+          <p class="jb-p jb-pull" data-media="c" data-scene="campus">“Everyone was so easy to talk to,” she told us.</p>
+          <p class="jb-p" data-media="e" data-scene="campus">Those friendships continued after she left. By the time that we spoke, those friends had transferred to other UCs but they were still in touch. Two weeks might not sound like a lot of time, but for Jubi were more than enough to leave her wanting more of this community.</p>
+          <p class="jb-p" data-media="f" data-scene="waves">She mentioned that she remembered the weather, too. Having a campus right beside the ocean  was something she hadn't seen before, and it was one of the things that caught her attention about UCSB. But alongside those things were people she had enjoyed getting to know. When she talked about returning, she described that she wanted to experience those weeks all over again.</p>
+          <p class="jb-p jb-turn" data-media="f" data-scene="room">Except coming back didn't mean everything would feel the same.</p>
+          <p class="jb-p" data-media="h" data-scene="room">Jubi told us that making friends took longer the second time. She remembered how, as a freshman, things were easier, and being surrounded by more new people who were also looking for a community made it simple for her to develop connections. Returning meant that she had to go through that process again, and even though this time it didn't happen as quickly as before, she doesn't regret any of this.</p>
+          <p class="jb-p" data-media="i" data-scene="room">Because, there were important connections the second time, too. Later in our conversation she brought up her roommate from the previous year. And she told us, they connected in a way she didn't expect. That being with her felt like their bond was familiar and genuine, as she describes it like “almost like sisters.”</p>
+          <p class="jb-p" data-media="j" data-scene="room">That small detail stayed with us. We started the conversation trying to gather answers for our research and we ended up hearing how connections inside UCSB can go beyond and become family.</p>
+        </div>
+      </div>
+
+      <!-- fotos con su equipo de baile (llegan después) -->
+      <div class="jb-gallery" data-scene="gathering" aria-label="Pictures with her dance team">
+        <figure class="jb-polaroid"><img src="images/people/jubi-team.jpg" alt="Jubi’s dance team posing together" width="853" height="752" loading="lazy"><span class="credit">Photo: Jubi</span></figure>
+        <figure class="jb-polaroid"><img src="images/people/jubi-strategy.jpg" alt="The team performing a dance cover" width="800" height="820" loading="lazy"><span class="credit">Photo: Jubi</span></figure>
+        <figure class="jb-polaroid"><img src="images/people/jubi-lightsticks.jpg" alt="Two lightsticks held up at a K-pop concert" width="720" height="900" loading="lazy"><span class="credit">Photo: Jubi</span></figure>
+      </div>
+
+      <div class="jb-question" data-scene="gathering">
+        <div class="jb-q-sticky">
+          <img class="jb-q-img jb-q-bw" src="images/jubi/iv-street-sunset-bw.jpg" alt="" width="1125" height="1500">
+          <img class="jb-q-img jb-q-color" src="images/jubi/iv-street-sunset.jpg" alt="Students biking down an Isla Vista street at sunset" width="1125" height="1500">
+          <span class="credit">Photo: Will</span>
+          <div class="jb-q-shade"></div>
+          <h2 class="jb-q-title">So, what does life here look like <mark>for her now?</mark></h2>
+          <p class="jb-q-answer">“Yo, I’m so boring.”</p>
+        </div>
+      </div>
+
+      <div class="jb-read">
+        <div class="jb-media">
+          <img class="jb-img" data-k="k" data-credit="Claudia" src="images/group/claudia-3.jpg" alt="A campus path at sunset" width="720" height="960" loading="lazy">
+          <img class="jb-img" data-k="l" data-credit="Claudia" src="images/group/claudia-19.jpg" alt="Friends playing a board game together" width="720" height="960" loading="lazy">
+        </div>
+        <div class="jb-text">
+          <p class="jb-p" data-media="k" data-scene="gathering">That was her reaction when we asked her about her weekends. Then she started telling us about how she typically does dance practice for two or three hours with her group. Sometimes those practices come followed by food together, depending on everyone’s schedule. Other days, she visits friends in the dorms and cooks something in the shared kitchen. There are movies, assignments to finish before the week starts, and sometimes a workout at the Rec Cen.</p>
+          <p class="jb-p" data-media="l" data-scene="gathering">There are parties, too. She enjoys going when she gets the chance. But listening to her describe her weekends, there was a lot more to the picture. The people around her, the times cooking and those normal shared moments that became a special memory they will look back on in the future.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- nueva publicación de ucsb.raccoons: aparece "New post" (se puede tocar) → recarga → carrusel (js/post2.js + js/carousel.js) -->
+    <section id="post2" class="jubi np-scene" aria-label="New post from ucsb.raccoons">
+      <div class="np2-sticky" data-scene="app">
+        <div class="app-top">
+          <span class="app-name">Beyond the Headlines</span>
+          <span class="app-icons" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.6 3.3 5 6.8 5c2 0 3.5 1.2 5.2 3.1C13.7 6.2 15.2 5 17.2 5c3.5 0 5.6 3.6 4.3 6.8C19.5 16.4 12 21 12 21z"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M21 3 3 10.5l7 2.5 2.5 7L21 3zM10 13l11-10"/></svg>
+          </span>
+        </div>
+        <div class="app-bottom" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+          <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>
+          <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m10 9 5 3-5 3z"/></svg>
+          <svg class="me" viewBox="0 0 64 64"><use href="#raccoon"/></svg>
+        </div>
+
+        <p class="np2-caught" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.6 2.6L16 9.5"/></svg>
+          You’re all caught up
+        </p>
+        <button class="new-pill np2-pill" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg> New post
+        </button>
+        <div class="refresh" aria-hidden="true"><span class="spinner"></span></div>
+        <div class="skeleton" aria-hidden="true">
+          <div class="sk-head"><span class="sk-circle"></span><span class="sk-line"></span></div>
+          <div class="sk-photo"></div>
+          <span class="sk-line"></span><span class="sk-line short"></span>
+        </div>
+
+        <article class="np" aria-label="New post from ucsb.raccoons">
+          <header class="post-head">
+            <svg class="avatar" viewBox="0 0 64 64" aria-hidden="true"><use href="#raccoon"/></svg>
+            <span><b>ucsb.raccoons</b><small>UC Santa Barbara</small></span>
+          </header>
+          <div class="carousel">
+            <div class="track" tabindex="0" role="group" aria-roledescription="carousel" aria-label="Swipe or use the arrows to see more">
+              <section class="slide slide-plain" aria-roledescription="slide" aria-label="1 of 9">
+                <p class="slide-text slide-big">And this is the part we wanted to spend a little more time on.</p>
+              </section>
+              <section class="slide slide-news" aria-roledescription="slide" aria-label="2 of 9">
+                <p class="slide-text">When you see the headlines like <mark>“UCSB Makes playboy’s Top Party School List”</mark> in the Santa Barbara Independent or <mark>“Santa Barbara cracks down on rager America’s No.1 Party school”</mark> in SFGATE, it’s easy to imagine that partying is all there is to life here.</p>
+              </section>
+              <section class="slide slide-photo" aria-roledescription="slide" aria-label="3 of 9">
+                <img src="images/group/yrianna-08-bw.jpg" alt="The mountains above Santa Barbara, in black and white" width="1400" height="1050" loading="lazy">
+                <span class="credit">Photo: Yrianna</span>
+                <p class="slide-text slide-big">But there’s a lot those headlines leave out.</p>
+              </section>
+              <section class="slide slide-photo" aria-roledescription="slide" aria-label="4 of 9">
+                <img src="images/disson/rainbow.jpg" alt="A double rainbow over campus after the rain" width="480" height="1039" loading="lazy">
+                <span class="credit">Photo: Disson</span>
+                <p class="slide-text">When we talk about the social life at UCSB, we’re also talking about the little moments that make this place feel like ours.</p>
+              </section>
+              <section class="slide slide-photo" aria-roledescription="slide" aria-label="5 of 9">
+                <img src="images/disson/food-table.jpg" alt="Chips, salsa and drinks on a long table shared by friends" width="720" height="960" loading="lazy">
+                <span class="credit">Photo: Disson</span>
+                <p class="slide-text">Cooking with friends, getting close to someone who initially was a stranger, or grabbing food because you’re all starving after a long day and finally have time to sit down together.</p>
+              </section>
+              <section class="slide slide-photo" aria-roledescription="slide" aria-label="6 of 9">
+                <img src="images/group/yrianna-12.jpg" alt="Relaxing in the sun by the lagoon" width="768" height="1024" loading="lazy">
+                <span class="credit">Photo: Yrianna</span>
+                <p class="slide-text">Everyone’s version might look different. But the people we share those moments with can become a big part of what being here means for us.</p>
+              </section>
+              <section class="slide slide-plain" aria-roledescription="slide" aria-label="7 of 9">
+                <p class="slide-text">These moments might not make the headlines, but they can be the reason someone wants to stay or <mark class="gold">come back.</mark></p>
+              </section>
+              <section class="slide slide-chat" aria-roledescription="slide" aria-label="8 of 9">
+                <div class="chat"><span class="typing" aria-hidden="true"><i></i><i></i><i></i></span><p class="bubble">But what if putting yourself out there doesn't come easily?</p></div>
+              </section>
+              <section class="slide slide-chat" aria-roledescription="slide" aria-label="9 of 9">
+                <div class="chat"><span class="typing" aria-hidden="true"><i></i><i></i><i></i></span><p class="bubble">And the title of UCSB being a <mark class="gold">“party school”</mark> only makes you more nervous?</p></div>
+              </section>
+            </div>
+            <span class="counter" aria-hidden="true">1/9</span>
+            <button class="nav prev" type="button" aria-label="Previous slide"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></button>
+            <button class="nav next" type="button" aria-label="Next slide"><svg viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg></button>
+          </div>
+          <div class="post-actions np-actions" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.6 3.3 5 6.8 5c2 0 3.5 1.2 5.2 3.1C13.7 6.2 15.2 5 17.2 5c3.5 0 5.6 3.6 4.3 6.8C19.5 16.4 12 21 12 21z"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3.3-6.5L21 4l-1 4.4A8 8 0 0 1 20 12z"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M21 3 3 10.5l7 2.5 2.5 7L21 3zM10 13l11-10"/></svg>
+            <span class="dots"></span>
+            <svg class="save" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="disson" class="jubi" aria-label="Disson's story">
+
+      <div class="jb-read">
+        <div class="jb-media">
+          <img class="jb-img" data-k="a" data-credit="Disson" src="images/disson/lagoon.jpg" alt="The campus lagoon at sunset" width="960" height="720" loading="lazy">
+        </div>
+        <div class="jb-text">
+          <p class="jb-p" data-media="a" data-scene="waves">Talking with Jubi got us thinking about how we find our people here, especially when reaching out doesn't come easily. It’s easy to tell someone to go meet people. Actually doing it when you’re scared of how it might go is a completely different thing. But, sometimes doing the things even when you’re scared of the future outcome can become a huge learning experience, and shape you into the person you want to become. And our next interviewee is a great example of how someone who thought was getting into a cage with a lion, won the battle.</p>
+        </div>
+      </div>
+
+      <!-- el mensaje de Disson: notificación → chat (fotos de reuniones de sus clubs) → su frase -->
+      <div class="dm-scene" data-scene="app">
+        <div class="dm-sticky">
+          <button class="dm-notif" type="button">
+            <img class="dm-av" src="images/disson/avatar.jpg" alt="" width="220" height="220">
+            <span class="dm-notif-text"><b>Disson</b> sent you a message</span>
+            <span class="dm-notif-cta">View</span>
+          </button>
+          <div class="dm-chat" aria-hidden="true">
+            <header class="dm-head">
+              <svg class="dm-back" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg>
+              <img class="dm-av" src="images/disson/avatar.jpg" alt="" width="220" height="220">
+              <b>Disson</b>
+            </header>
+            <div class="dm-thread">
+              <span class="dm-day">Today</span>
+              <span class="dm-typing"><i></i><i></i><i></i></span>
+              <img class="dm-photo dm-photo-wide" src="images/disson/meeting-2.jpg" alt="" width="540" height="360">
+              <p class="dm-bubble">“Any opportunity and field is possible with enough effort.”</p>
+            </div>
+            <footer class="dm-input">Message…</footer>
+          </div>
+          <div class="jb-hero">
+            <figure class="jb-portrait-wrap">
+              <img class="jb-portrait" src="images/disson/pizza.jpg" alt="Disson (in the mask) with friends from his club, holding pizza boxes" width="1080" height="1438">
+              <span class="credit">Photo: Disson</span>
+            </figure>
+            <blockquote class="jb-quote">
+              <p>“Any opportunity and field is possible with enough effort.”</p>
+              <cite>-Disson, Economics and Accounting student.</cite>
+            </blockquote>
+          </div>
+        </div>
+      </div>
+
+      <div class="jb-read">
+        <div class="jb-media">
+          <img class="jb-img" data-k="b" data-credit="Disson" src="images/disson/meeting-1.jpg" alt="A club meeting: students listen to the board in a full classroom" width="1080" height="720" loading="lazy">
+          <img class="jb-img" data-k="c" data-credit="Brooklyn" src="images/group/brooklyn-02.jpg" alt="A room lit in purple light" width="768" height="1024" loading="lazy">
+          <img class="jb-img" data-k="d" data-credit="Disson" src="images/disson/game-night.jpg" alt="A game night with food and a controller on the floor" width="720" height="960" loading="lazy">
+          <img class="jb-img" data-k="e" data-credit="Disson" src="images/disson/booth-2.jpg" alt="An info booth set up for students at a campus event" width="720" height="960" loading="lazy">
+          <img class="jb-img" data-k="f" data-credit="Disson" src="images/disson/workshop.jpg" alt="Students in a lecture hall during a workshop" width="720" height="960" loading="lazy">
+        </div>
+        <div class="jb-text">
+          <p class="jb-p" data-media="b" data-scene="campus">Let’s meet Disson, an Economics and Accounting student involved in UCSB MEP, UCSB Gaucho racing and AS Book Bank. When we talked about his experience, he told us how introverted he had been at first when he arrived. For him, getting involved meant learning how to put himself out there, even when it felt uncomfortable. But instead of letting this fear eat him up entirely, he turned into an opportunity.</p>
+          <p class="jb-p" data-media="c" data-scene="campus">During his first year, He went to EOP looking for support. There, he met other students who were also struggling like he was.Their situations weren’t exactly the same, but they could relate to each other. And through asking for help and pushing himself out there, he started finding people who understood what he was going through.</p>
+          <p class="jb-p" data-media="d" data-scene="gathering">Finding that community was just part of the process, you can’t win a battle without effort. He had to keep making the decision to reach out, ask questions and look for opportunities. Getting involved in clubs gave him a way of practice that, even when putting himself out there, still felt unfamiliar.</p>
+          <p class="jb-p jb-turn" data-media="e" data-scene="campus">And now some of the responsibilities that fill his days involve helping other students find their way inside UCSB and professionally.</p>
+          <p class="jb-p" data-media="f" data-scene="campus">During our conversation, Disson mentioned a second-year student who had taken on his work for one of his clubs. He described being really proud of what she could do and how capable she is. It was a small part of our conversation, but it really stayed with us. Because someone who had needed help finding his place, was now involved in spaces where other students could grow, too. And that gave us another way to understand how deeply the community runs inside Isla Vista and UCSB. Like Disson, students here are turning into the versions of themselves that they would have wished they had when they needed help. And not only that, but also they are doing something to help others become that person for future generations of students.</p>
+        </div>
+      </div>
+
+      <!-- sus actividades en el campus: las fotos pasan de lado mientras haces scroll -->
+      <div class="ds-strip" data-scene="campus" aria-label="Photos of Disson’s campus involvement">
+        <div class="ds-strip-sticky">
+          <div class="ds-track">
+            <figure class="ds-shot"><img src="images/disson/gaucho-racing.jpg" alt="UCSB Gaucho Racing’s car at a night test" width="1080" height="1350" loading="lazy"><span class="credit">Photo: Disson</span></figure>
+            <figure class="ds-shot"><img src="images/disson/conference.jpg" alt="A big conference room full of students" width="960" height="720" loading="lazy"><span class="credit">Photo: Disson</span></figure>
+            <figure class="ds-shot"><img src="images/disson/booth.jpg" alt="An info booth for a campus campaign" width="720" height="960" loading="lazy"><span class="credit">Photo: Disson</span></figure>
+          </div>
+        </div>
+      </div>
+
+      <div class="jb-question" data-scene="campus">
+        <div class="jb-q-sticky">
+          <img class="jb-q-img jb-q-bw is-gray" src="images/disson/coast-rock.jpg" alt="" width="1039" height="480">
+          <img class="jb-q-img jb-q-color" src="images/disson/coast-rock.jpg" alt="A seagull on the rocks by the ocean near campus" width="1039" height="480">
+          <span class="credit">Photo: Disson</span>
+          <div class="jb-q-shade"></div>
+          <p class="jb-q-pre">But going a little deeper into his story,</p>
+          <h2 class="jb-q-title">What does a weekend look like <mark>for him?</mark></h2>
+        </div>
+      </div>
+
+      <div class="jb-read">
+        <div class="jb-media">
+          <img class="jb-img" data-k="g" data-credit="Disson" src="images/disson/kitten.jpg" alt="A small kitten held in someone’s hands" width="720" height="960" loading="lazy">
+        </div>
+        <div class="jb-text">
+          <p class="jb-p" data-media="g" data-scene="room">For Disson, It often starts with checking what needs to be done. There is school work, club responsibilities, and time he tries to make for working out. Sometimes Sundays include something recreational, depending on how much free time he can have.</p>
+        </div>
+      </div>
+
+      <!-- "Opportunity Cost": la idea de economía que usó para explicarnos -->
+      <div class="jb-question ds-oc" data-scene="room">
+        <div class="jb-q-sticky">
+          <img class="jb-q-img jb-q-bw is-gray" src="images/group/claudia-9.jpg" alt="" width="720" height="960">
+          <img class="jb-q-img jb-q-color" src="images/group/claudia-9.jpg" alt="Notes and stickers on a desk while studying" width="720" height="960">
+          <span class="credit">Photo: Claudia</span>
+          <div class="jb-q-shade"></div>
+          <p class="jb-q-pre">And when we asked about partying, he brought the Economics Perspective into the conversation:</p>
+          <h2 class="jb-q-title"><mark>Opportunity Cost</mark></h2>
+          <div class="ds-scale" aria-hidden="true"><span class="ds-beam"><i></i><i></i></span><span class="ds-post"></span></div>
+        </div>
+      </div>
+
+      <div class="jb-read">
+        <div class="jb-media">
+          <img class="jb-img" data-k="h" data-credit="Disson" src="images/disson/courtyard.jpg" alt="A quiet courtyard with plants and tiled paths" width="720" height="960" loading="lazy">
+          <img class="jb-img" data-k="i" data-credit="Yrianna" src="images/group/yrianna-09.jpg" alt="A sunset over the ocean from the bluffs" width="768" height="1024" loading="lazy">
+        </div>
+        <div class="jb-text">
+          <p class="jb-p" data-media="h" data-scene="room">He explained to us that going out can mean giving up time he could spend working toward his goals  or finishing his responsibilities.But don't get us wrong, he said parties are fun, but right now he prefers to get those responsibilities done before thinking about partying.</p>
+          <p class="jb-p" data-media="i" data-scene="campus">Hearing Disson talk about how he spends his time made us curious about the bigger picture. That’s why we went back to the same UCSB survey we mentioned earlier. This time, we looked at what students said about their typical week. They reported spending an average of 12.7 hours studying and doing academic work outside of class, 9.8 hours socializing with friends, and 3.6 hours partying.</p>
+        </div>
+      </div>
+
+      <!-- la encuesta: horas promedio por semana (las barras crecen al llegar) -->
+      <figure class="ds-stats" data-scene="campus">
+        <figcaption class="ds-stats-title">A typical week at UCSB <small>average hours reported by students</small></figcaption>
+        <div class="ds-bar" style="--v:12.7"><span class="ds-label">Studying and academic work outside of class</span><span class="ds-track-bar"><i></i></span><b>12.7 h</b></div>
+        <div class="ds-bar" style="--v:9.8"><span class="ds-label">Socializing with friends</span><span class="ds-track-bar"><i></i></span><b>9.8 h</b></div>
+        <div class="ds-bar is-party" style="--v:3.6"><span class="ds-label">Partying</span><span class="ds-track-bar"><i></i></span><b>3.6 h</b></div>
+      </figure>
+
+      <div class="jb-read">
+        <div class="jb-media">
+          <img class="jb-img" data-k="j" data-credit="Yrianna" src="images/group/yrianna-03.jpg" alt="The sun setting over the beach, with people walking by the water" width="1050" height="1400" loading="lazy">
+        </div>
+        <div class="jb-text">
+          <p class="jb-p" data-media="j" data-scene="gathering">We know an average can’t tell us what everyone’s life looks like. But it gives us more to picture alongside the party-school reputations. There are friendships, assignments, and decisions the students make when hooding about how to use their time. And those were things that came up during our conversations with our interviewees.</p>
+        </div>
+      </div>
+
+      <div class="jb-question" data-scene="gathering">
+        <div class="jb-q-sticky">
+          <img class="jb-q-img jb-q-bw is-gray" src="images/disson/group.jpg" alt="" width="960" height="720">
+          <img class="jb-q-img jb-q-color" src="images/disson/group.jpg" alt="UCSB students together at a professional conference" width="960" height="720">
+          <span class="credit">Photo: Disson</span>
+          <div class="jb-q-shade"></div>
+          <p class="jb-q-pre">But having different ways to spend your time is one thing. Feeling like you belong is another..</p>
+          <h2 class="jb-q-title jb-q-long">If you don't party much, does that mean you’ll struggle to find a <mark>community here?</mark></h2>
+        </div>
+      </div>
+
+      <!-- la última parte de Disson, dentro de un chat (js/keira.js, css/keira.css) -->
+      <div class="gc-scene" data-scene="app" data-key="disson">
+        <div class="gc-sticky">
+          <div class="gc-chat">
+            <header class="gc-head">
+              <svg class="dm-back" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>
+              <span class="gc-group-av" aria-hidden="true">
+                <svg viewBox="0 0 64 64"><use href="#raccoon"/></svg>
+                <img src="images/disson/avatar.jpg" alt="" width="220" height="220">
+              </span>
+              <span class="gc-title"><b>Disson</b><small>ucsb.raccoons, Disson, you</small></span>
+            </header>
+            <div class="gc-body">
+              <div class="gc-thread">
+                <div class="gc-msg" data-from="raccoons"><p class="gc-b">When we asked this to Disson, he told us that there are different communities to become part of. There's people who love music, people who enjoy parties, people who are focused on their studies, and people whose lives include a little bit of everything.</p></div>
+                <div class="gc-msg" data-from="raccoons"><div class="gc-b gc-photos gc-1 gc-wide"><img src="images/group/brooklyn-01.jpg" alt="Chalk writing on the ground that says No Justice No Peace" width="1400" height="1050" decoding="async"><span class="credit">Photo: Brooklyn</span></div></div>
+                <div class="gc-msg" data-from="raccoons"><p class="gc-b">So we wanted to hear what he would tell someone coming to UCSB with only the perspective of the outside and the headlines. He encouraged them to find an advisor or someone who could guide them. To ask questions. To meet people.- <span class="gc-quote">“You don't have to arrive with everything figured out, but reaching out can help you figure out what comes next,”</span> Disson said.</p></div>
+                <div class="gc-msg" data-from="raccoons"><p class="gc-b">After our conversation, he sent us one more thought he wanted to include:</p></div>
+                <div class="gc-msg" data-from="disson"><p class="gc-b gc-em">“Any opportunity and field is possible with enough effort.”</p></div>
+              </div>
+              <div class="gc-typing" aria-hidden="true"><svg class="gc-typing-av gc-t-r" viewBox="0 0 64 64"><use href="#raccoon"/></svg><img class="gc-typing-av gc-t-k" src="images/disson/avatar.jpg" alt="" width="220" height="220"><span class="dm-typing"><i></i><i></i><i></i></span></div>
+            </div>
+            <footer class="dm-input">Message…</footer>
+          </div>
+        </div>
+      </div>
+
+      <div class="jb-read">
+        <div class="jb-media">
+          <img class="jb-img" data-k="m" data-credit="Yrianna" src="images/group/yrianna-05.jpg" alt="Looking out a window at the lagoon and the ocean" width="768" height="1024" loading="lazy">
+        </div>
+        <div class="jb-text">
+          <p class="jb-p" data-media="m" data-scene="waves">Those parts of his experience give us another picture of what life in UCSB can hold. Disson’s advice brought us back to something that kept coming up in these conversations: reaching out. That’s honestly easier said than done. Even when you work up the courage to start a conversation, it can be harder to tell whether the other person wants to keep talking. Especially when you’re still getting to know the people around you.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- el chat grupal "UCSB soon???": ucsb.raccoons te agrega, y ahí llega la historia de Keira (js/keira.js, css/keira.css) -->
+    <section id="keira" class="jubi keira" aria-label="Keira's story, in a group chat">
+      <div class="gc-scene" data-scene="app">
+        <div class="gc-sticky">
+          <button class="dm-notif gc-notif" type="button">
+            <svg class="dm-av gc-av-raccoon" viewBox="0 0 64 64" aria-hidden="true"><use href="#raccoon"/></svg>
+            <span class="dm-notif-text"><b>ucsb.raccoons</b> added you to the group <b>UCSB soon???</b></span>
+            <span class="dm-notif-cta">View</span>
+          </button>
+
+          <div class="gc-chat">
+            <header class="gc-head">
+              <svg class="dm-back" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>
+              <span class="gc-group-av" aria-hidden="true">
+                <svg viewBox="0 0 64 64"><use href="#raccoon"/></svg>
+                <img src="images/keira/avatar.jpg" alt="" width="210" height="210">
+              </span>
+              <span class="gc-title"><b>UCSB soon???</b><small>ucsb.raccoons, Keira, you</small></span>
+            </header>
+            <div class="gc-body">
+              <div class="gc-thread">
+                <p class="gc-system">ucsb.raccoons added you to the group</p>
+
+                <div class="gc-msg" data-from="raccoons"><p class="gc-b">Sometimes, two people leave the same conversation with completely different impressions.</p></div>
+                <div class="gc-msg" data-from="keira"><div class="gc-b gc-photos gc-1"><img src="images/keira/heart.jpg" alt="Keira making a heart with her hands next to big red letters" width="872" height="654" decoding="async"><span class="credit">Photo: Keira</span></div></div>
+                <div class="gc-msg" data-from="raccoons"><p class="gc-b">That happened to the last Interviewee, Keira Flores, who is a Sociology Major.</p></div>
+                <div class="gc-msg" data-from="raccoons"><p class="gc-b">When we asked her about her experience inside UCSB, she told us a peculiar anecdote that we thought it was essential to add. During a Chicano Studies section, another student came up to her and started talking. What seemed like the beginning of a friendship to Keira, felt very different to the other student who felt that Keira wasn’t interested.</p></div>
+                <div class="gc-msg" data-from="raccoons"><p class="gc-b gc-em">But in Keira’s mind they were already friends.</p></div>
+                <div class="gc-msg" data-from="raccoons"><p class="gc-b">About two weeks later, Keira approached the student again, and they kept talking. They found shared interests and became people who could rely on each other. She described being able to talk whatever was on her mind without second-guessing whether she was being a bother. And looking back, she said that friendship helped her through her first year,</p></div>
+                <div class="gc-msg" data-from="raccoons"><p class="gc-b">A conversation that one person thought hadn’t gone well became the beginning of something very important for both of them.</p></div>
+                <div class="gc-msg" data-from="keira"><div class="gc-b gc-photos gc-4">
+                  <img src="images/keira/night-walk.jpg" alt="Friends walking down a lit street at night" width="872" height="654" decoding="async">
+                  <img src="images/keira/selfie.jpg" alt="Keira taking a selfie with a friend" width="872" height="654" decoding="async">
+                  <img src="images/keira/bonfire.jpg" alt="Friends around a bonfire on the beach at night" width="491" height="728" decoding="async">
+                  <img src="images/keira/food.jpg" alt="Trays of food shared with friends" width="872" height="654" decoding="async">
+                  <span class="credit">Photo: Keira</span>
+                </div></div>
+
+                <div class="gc-msg gc-q" data-from="raccoons"><p class="gc-b">But does finding your people mean you suddenly feel like you <mark>belong?</mark></p></div>
+                <div class="gc-msg" data-from="raccoons"><p class="gc-b">When we questioned Keira about it, she made us pause and re-think the idea of Belonging itself. She didn’t describe one specific moment when she knew UCSB was her place. Instead, she talked about the image she had of people who came here: students who surf, spend their time at the beach and look a certain way.</p></div>
+                <div class="gc-msg" data-from="raccoons"><p class="gc-b">That wasn’t how she described herself. She told us that the idea of not fitting or belonging inside the group she thought was the “Normative” inside UCSB was scary. But what helped her become comfortable here was finding people with similar backgrounds and interests. And discovering groups where she could see herself was what helped her discover another way to understand belonging.</p></div>
+                <div class="gc-msg" data-from="keira"><div class="gc-b gc-photos gc-2">
+                  <img src="images/keira/trail.jpg" alt="A hiking trail under the trees" width="499" height="725" decoding="async">
+                  <img src="images/keira/trail-2.jpg" alt="Friends walking up a rocky trail" width="500" height="733" decoding="async">
+                  <span class="credit">Photo: Keira</span>
+                </div></div>
+                <div class="gc-msg" data-from="raccoons"><p class="gc-b">For Keira, belonging isn't about becoming that stereotype of a UCSB student. She understood that she could find her people while still being herself. And alongside finding a community, she was becoming more independent in ways her family didn’t always see. She said that Being away from home meant learning to take care of herself  and reaching out to people she didn’t know yet. She described becoming more comfortable starting conversations without worrying so much about the outcome. In her own words, <span class="gc-quote">“Finding a place here also meant giving herself room to grow”</span></p></div>
+
+                <div class="gc-msg" data-from="keira"><div class="gc-b gc-photos gc-2">
+                  <img src="images/keira/yoshi.jpg" alt="Keira taking a selfie in a store wearing a Yoshi helmet" width="640" height="853" decoding="async">
+                  <img src="images/keira/pizza-boxes.jpg" alt="Pizza boxes decorated with Minecraft characters" width="640" height="853" decoding="async">
+                  <span class="credit">Photo: Keira</span>
+                </div></div>
+
+                <div class="gc-msg gc-q" data-from="raccoons"><p class="gc-b">But okay, does that mean the headlines are all lies? Where does partying fits into <mark>all of this?</mark></p></div>
+                <div class="gc-msg" data-from="raccoons"><p class="gc-b">Keira didn’t dismiss UCSB’s reputation. She considers it a party school, and she sometimes takes part in the party scene. But explained that the friendship’s she values the most here weren’t formed through partying, and they don’t depend on it.</p></div>
+                <div class="gc-msg" data-from="keira"><div class="gc-b gc-photos gc-1"><img src="images/keira/festival.jpg" alt="A crowd at a night event under strings of flags" width="497" height="730" decoding="async"><span class="credit">Photo: Keira</span></div></div>
+                <div class="gc-msg" data-from="raccoons"><p class="gc-b">That’s something we wanted to make room for too. We are not trying to say partying is detrimental and doesn’t represent what UCSB is. Enjoying parties can be part of someone’s experience, but sure, it is not all there is inside the lives of the students. For Keira, there was also learning to live away from home, becoming more comfortable approaching people, and finding friends she could count on.</p></div>
+                <div class="gc-msg" data-from="raccoons"><p class="gc-b">At the end we ask her what she would tell someone considering UCSB, while having only the context of the outside perspective. She encourages them to look beyond the image they see. She had worried about whether she would fit in, too. But giving herself the chance to experience it for herself, showed her that there was more tThan she expected. And in her own words, <span class="gc-quote">“Just because you don't see yourself in the picture you’ve been shown doesn’t mean you can’t find your place here.”</span></p></div>
+                <div class="gc-msg" data-from="keira"><div class="gc-b gc-photos gc-1"><img src="images/keira/sunset-rocks.jpg" alt="Someone sitting on the rocks above the ocean at sunset" width="768" height="1024" decoding="async"><span class="credit">Photo: Keira</span></div></div>
+              </div>
+              <div class="gc-typing" aria-hidden="true"><svg class="gc-typing-av gc-t-r" viewBox="0 0 64 64"><use href="#raccoon"/></svg><img class="gc-typing-av gc-t-k" src="images/keira/avatar.jpg" alt="" width="210" height="210"><span class="dm-typing"><i></i><i></i><i></i></span></div>
+            </div>
+            <footer class="dm-input">Message…</footer>
+          </div>
+        </div>
+      </div>
+
+      <!-- regresa la pregunta del principio -->
+      <div class="jb-question gc-final" data-scene="waves">
+        <div class="jb-q-sticky">
+          <img class="jb-q-img jb-q-bw" src="images/iv-sunset-bw.jpg" alt="" width="1440" height="1920">
+          <img class="jb-q-img jb-q-color" src="images/iv-sunset.jpg" alt="Sunset over the beach in Isla Vista, with people walking along the shore" width="1440" height="1920">
+          <span class="credit">Photo: Yrianna</span>
+          <div class="jb-q-shade"></div>
+          <h2 class="jb-q-title">So what do these headlines <mark>leave out?</mark></h2>
+        </div>
+      </div>
+    </section>
+
+    <!-- el final: lo que nos llevamos, nuestras fotos como posts, y el último consejo (js/ending.js, css/ending.css) -->
+    <section id="ending" class="jubi ending" aria-label="Closing">
+      <div class="jb-read">
+        <div class="jb-media">
+          <img class="jb-img" data-k="a" data-credit="Keira" src="images/keira/tree-sunset.jpg" alt="A tree against the sky right after sunset, over the ocean" width="1050" height="1400" loading="lazy">
+          <img class="jb-img" data-k="b" data-credit="Claudia" src="images/group/claudia-4.jpg" alt="Storke Tower at dusk, with students walking and biking by" width="720" height="960" loading="lazy">
+        </div>
+        <div class="jb-text">
+          <p class="jb-p" data-media="a" data-scene="waves">For Olivia, there were friendships, research, and memories she carried with after her graduation. For Jubi, there were people she met in two weeks who helped her make her want to return. For Disson, there was learning to ask for help and becoming involved in places where he could support others. And for Keira, there was discovering that belonging could look different from what she had imagined.</p>
+          <p class="jb-p" data-media="b" data-scene="campus"><span class="end-kicker">Students</span>We started by asking what brought students here and what made them stay. We ended up hearing about how a place becomes personal. About how they made UCSB their second home. These are only a few experiences, and yours might look different. That’s also completely okay. But before you let a headline decide whether you can picture yourself at UCSB, we hope these stories give you a little more to imagine</p>
+          <p class="jb-p jb-turn" data-media="b" data-scene="campus">And since we’ve spent this whole time asking other students to share their stories with you. We think it’s only fair to show you a little of ours, too.</p>
+        </div>
+      </div>
+
+      <!-- nuestras fotos, como un feed: van llegando mientras bajas -->
+      <div class="ef" data-scene="app" aria-label="Photos from ucsb.raccoons">
+        <header class="ef-bar">
+          <svg class="ef-bar-av" viewBox="0 0 64 64" aria-hidden="true"><use href="#raccoon"/></svg>
+          <b>ucsb.raccoons</b>
+          <span>Posts</span>
+        </header>
+        <div class="ef-list">
+          <article class="ef-post">
+            <header class="ef-head"><svg class="ef-av" viewBox="0 0 64 64" aria-hidden="true"><use href="#raccoon"/></svg><b>ucsb.raccoons</b></header>
+            <figure class="ef-photo"><img src="images/group/claudia-11.jpg" alt="A whiteboard that says Say something" width="720" height="960" loading="lazy"><span class="credit">Photo: Claudia</span></figure>
+            <div class="ef-actions"><svg class="ef-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.6 4.5 7 4.5c2 0 3.3 1.1 5 3 1.7-1.9 3-3 5-3 3.4 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4.2A8 8 0 1 1 20 11.5z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg></div>
+            <p class="ef-cap"><b>ucsb.raccoons</b> say something. someone might be waiting to hear it.</p>
+          </article>
+          <article class="ef-post">
+            <header class="ef-head"><svg class="ef-av" viewBox="0 0 64 64" aria-hidden="true"><use href="#raccoon"/></svg><b>ucsb.raccoons</b></header>
+            <figure class="ef-photo"><img src="images/jubi/iv-street-sunset-2.jpg" alt="A street in Isla Vista at sunset with people biking home" width="1050" height="1400" loading="lazy"><span class="credit">Photo: Will</span></figure>
+            <div class="ef-actions"><svg class="ef-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.6 4.5 7 4.5c2 0 3.3 1.1 5 3 1.7-1.9 3-3 5-3 3.4 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4.2A8 8 0 1 1 20 11.5z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg></div>
+            <p class="ef-cap"><b>ucsb.raccoons</b> IV, right when the sky turns orange.</p>
+          </article>
+          <article class="ef-post">
+            <header class="ef-head"><svg class="ef-av" viewBox="0 0 64 64" aria-hidden="true"><use href="#raccoon"/></svg><b>ucsb.raccoons</b></header>
+            <figure class="ef-photo"><img src="images/group/claudia-6.jpg" alt="A small orange kitten sitting on the floor" width="720" height="960" loading="lazy"><span class="credit">Photo: Claudia</span></figure>
+            <div class="ef-actions"><svg class="ef-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.6 4.5 7 4.5c2 0 3.3 1.1 5 3 1.7-1.9 3-3 5-3 3.4 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4.2A8 8 0 1 1 20 11.5z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg></div>
+            <p class="ef-cap"><b>ucsb.raccoons</b> unexpected company on a long day.</p>
+          </article>
+          <article class="ef-post">
+            <header class="ef-head"><svg class="ef-av" viewBox="0 0 64 64" aria-hidden="true"><use href="#raccoon"/></svg><b>ucsb.raccoons</b></header>
+            <figure class="ef-photo"><img src="images/people/emma-bonfire.jpg" alt="Friends gathered around a bonfire at night" width="720" height="900" loading="lazy"><span class="credit">Photo: Emma</span></figure>
+            <div class="ef-actions"><svg class="ef-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.6 4.5 7 4.5c2 0 3.3 1.1 5 3 1.7-1.9 3-3 5-3 3.4 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4.2A8 8 0 1 1 20 11.5z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg></div>
+            <p class="ef-cap"><b>ucsb.raccoons</b> warm fires, good people, late nights.</p>
+          </article>
+          <article class="ef-post">
+            <header class="ef-head"><svg class="ef-av" viewBox="0 0 64 64" aria-hidden="true"><use href="#raccoon"/></svg><b>ucsb.raccoons</b></header>
+            <figure class="ef-photo"><img src="images/group/claudia-13.jpg" alt="A student trying on a virtual reality headset" width="720" height="960" loading="lazy"><span class="credit">Photo: Claudia</span></figure>
+            <div class="ef-actions"><svg class="ef-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.6 4.5 7 4.5c2 0 3.3 1.1 5 3 1.7-1.9 3-3 5-3 3.4 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4.2A8 8 0 1 1 20 11.5z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg></div>
+            <p class="ef-cap"><b>ucsb.raccoons</b> trying things we never thought we’d try.</p>
+          </article>
+          <article class="ef-post">
+            <header class="ef-head"><svg class="ef-av" viewBox="0 0 64 64" aria-hidden="true"><use href="#raccoon"/></svg><b>ucsb.raccoons</b></header>
+            <figure class="ef-photo"><img src="images/group/claudia-15.jpg" alt="A room with colorful images projected on every wall" width="359" height="640" loading="lazy"><span class="credit">Photo: Claudia</span></figure>
+            <div class="ef-actions"><svg class="ef-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.6 4.5 7 4.5c2 0 3.3 1.1 5 3 1.7-1.9 3-3 5-3 3.4 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4.2A8 8 0 1 1 20 11.5z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg></div>
+            <p class="ef-cap"><b>ucsb.raccoons</b> getting lost for a little while.</p>
+          </article>
+          <article class="ef-post">
+            <header class="ef-head"><svg class="ef-av" viewBox="0 0 64 64" aria-hidden="true"><use href="#raccoon"/></svg><b>ucsb.raccoons</b></header>
+            <figure class="ef-photo"><img src="images/group/claudia-18.jpg" alt="Students watching a presentation in a classroom" width="720" height="960" loading="lazy"><span class="credit">Photo: Claudia</span></figure>
+            <div class="ef-actions"><svg class="ef-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.6 4.5 7 4.5c2 0 3.3 1.1 5 3 1.7-1.9 3-3 5-3 3.4 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4.2A8 8 0 1 1 20 11.5z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg></div>
+            <p class="ef-cap"><b>ucsb.raccoons</b> showing up, even when we’re nervous.</p>
+          </article>
+        </div>
+      </div>
+
+      <!-- el último consejo -->
+      <div class="end-final" data-scene="waves">
+        <div class="end-sticky">
+          <img class="end-img" src="images/group/claudia-12.jpg" alt="Orange clouds and palm trees at sunset" width="720" height="960" loading="lazy">
+          <span class="credit">Photo: Claudia</span>
+          <div class="end-shade"></div>
+          <div class="end-copy">
+            <p class="end-lead">This is some of what UCSB looks like to us.</p>
+            <p class="end-advice">And if we can leave you with a last piece of advice: Don't let the outside noise impede you to see the light at the end of the tunnel. You’d never know if you never try and making mistakes is also part of your journey in becoming who you want to be.</p>
+            <p class="end-sign"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#raccoon"/></svg>UCSB Raccoons</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="credits">
+    Sound effects: <a href="https://elevenlabs.io" target="_blank" rel="noopener">elevenlabs.io</a>
+  </footer>
+
+  <script src="js/anim.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/question.js"></script>
+  <script src="js/headlines.js"></script>
+  <script src="js/story.js"></script>
+  <script src="js/music.js"></script>
+  <script src="js/carousel.js"></script>
+  <script src="js/feed.js"></script>
+  <script src="js/olivia.js"></script>
+  <script src="js/jubi.js"></script>
+  <script src="js/post2.js"></script>
+  <script src="js/keira.js"></script>
+  <script src="js/ending.js"></script>
+  <script src="js/intro.js"></script>
+</body>
+</html>

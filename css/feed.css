@@ -1,0 +1,232 @@
+/* ---------- "Hear us out" → se abre una red social (la segunda parte de la historia son posts) ---------- */
+#feed {
+  position: relative;
+  background: #050505;                        /* empieza en negro: empata con la pausa anterior */
+  /* tamaño de la pantalla del celular (lo usan el hueco, el marco, el fondo de la app y los posts) */
+  --pw: min(380px, 92vw);
+  --ph: min(780px, 86vh);
+}
+@supports (height: 1svh) { #feed { --ph: min(780px, 86svh); } }
+
+/* capas que se quedan fijas sin ocupar espacio (el contenido pasa por debajo/encima con el scroll) */
+.layer-sticky {
+  position: sticky; top: 0;
+  height: 100vh; margin-bottom: -100vh;
+}
+@supports (height: 1svh) { .layer-sticky { height: 100svh; margin-bottom: -100svh; } }
+
+/* ----- fondo: foto del grupo ----- */
+.feed-bg { overflow: hidden; z-index: 0; }
+.feed-photo {
+  position: absolute; inset: 0;
+  background: url("../images/hear-bg.jpg") center / cover no-repeat;
+}
+.feed-shade {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse at center, rgba(5,5,8,.45), rgba(5,5,8,.85)),
+    linear-gradient(180deg, rgba(5,5,8,.35), rgba(5,5,8,.6));
+}
+.feed-bg > .feed-photo, .feed-bg > .feed-shade { opacity: 0; }   /* aparecen después de la pausa (js/feed.js) */
+.feed-dark {                                   /* más oscuro para la pregunta final */
+  position: absolute; inset: 0; background: rgba(5,5,8,.7); opacity: 0;
+}
+/* fondo oscuro de la app, justo donde va la pantalla del celular (debajo de los posts) */
+.screen-bg {
+  position: absolute; left: 50%; top: 50%;
+  width: var(--pw); height: var(--ph);
+  transform: translate(-50%, -50%);
+  background: #0b0b0c;
+  opacity: 0;
+}
+
+/* ----- frases grandes: "hear us out" y la pregunta final ----- */
+.feed-bg { display: grid; place-items: center; }
+.big-line {
+  grid-area: 1 / 1; position: relative; z-index: 3;
+  width: min(92vw, 1000px); margin: 0; padding: 0 16px;
+  text-align: center;
+  font-family: "Anton", Impact, sans-serif; font-weight: 400;
+  text-transform: uppercase;
+  font-size: clamp(34px, 6.4vw, 84px);
+  line-height: 1.04; letter-spacing: .015em; word-spacing: .05em;
+  text-wrap: balance;
+  color: #ece7dc;
+  text-shadow: 0 2px 6px rgba(0,0,0,.35);
+  pointer-events: none;
+}
+.big-line .w { display: inline-block; opacity: 0; }   /* cada palabra entra sola (la anima js/feed.js) */
+.big-line mark {
+  color: inherit; background-color: transparent;
+  background-image: linear-gradient(100deg, rgba(196,24,32,.6) 0, rgba(196,24,32,.9) .3em, rgba(196,24,32,.85) calc(100% - .3em), rgba(196,24,32,.55) 100%);
+  background-repeat: no-repeat; background-position: left 62%;
+  background-size: 0% 74%;
+  padding: 0 .1em; margin: 0 -.05em;
+  box-decoration-break: clone; -webkit-box-decoration-break: clone;
+  transition: background-size .5s cubic-bezier(.3,.7,.3,1);
+  transition-delay: var(--mark-delay, 0ms);
+}
+.big-line.marked mark { background-size: 100% 74%; }
+#q-stay mark {                                 /* la pregunta final con el marcador dorado (positivo) */
+  background-image: linear-gradient(100deg, rgba(240,150,40,.6) 0, rgba(245,165,50,.9) .3em, rgba(240,150,40,.85) calc(100% - .3em), rgba(240,150,40,.55) 100%);
+}
+.feed-credit {
+  position: absolute; right: 14px; bottom: 12px; z-index: 3; margin: 0;
+  font-size: 11px; letter-spacing: .1em; text-transform: uppercase;
+  color: rgba(255,255,255,.6);
+  opacity: 0;
+}
+
+/* ----- el celular ----- */
+.phone-layer {
+  z-index: 6; pointer-events: none;
+  overflow: hidden;                          /* el marco crece más que la pantalla al expandirse: sin barra de scroll */
+  font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: #f2f2f2;
+}
+/* alrededor del celular se ve la misma foto; la pantalla es un hueco por donde se ven los posts */
+.phone-around {
+  position: absolute; inset: 0;
+  --l: calc(50% - var(--pw) / 2); --r: calc(50% + var(--pw) / 2);
+  --t: calc(50% - var(--ph) / 2); --b: calc(50% + var(--ph) / 2);
+  clip-path: polygon(evenodd,
+    0 0, 100% 0, 100% 100%, 0 100%, 0 0,
+    var(--l) var(--t), var(--r) var(--t), var(--r) var(--b), var(--l) var(--b), var(--l) var(--t));
+  opacity: 0;
+}
+.phone {
+  position: absolute; left: 50%; top: 50%;
+  width: calc(var(--pw) + 24px); height: calc(var(--ph) + 24px);
+  transform: translate(-50%, -50%);
+  border: 12px solid #0d0d10;
+  border-radius: 48px;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.1), 0 40px 90px rgba(0,0,0,.6);
+  opacity: 0;
+  font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: #f2f2f2;
+}
+.app-top, .app-bottom {
+  position: absolute; left: 0; right: 0;
+  display: flex; align-items: center;
+  background: #0b0b0c;
+}
+.app-top {
+  top: 0; height: 54px; padding: 10px 16px 0;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255,255,255,.06);
+  border-radius: 36px 36px 0 0;
+}
+.app-name { font-family: "Anton", Impact, sans-serif; font-size: 19px; letter-spacing: .02em; text-transform: uppercase; }
+.app-icons { display: flex; gap: 16px; }
+.phone svg { width: 23px; height: 23px; fill: none; stroke: #f2f2f2; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+.app-bottom {
+  bottom: 0; height: 56px; padding: 0 22px 6px;
+  justify-content: space-between;
+  border-top: 1px solid rgba(255,255,255,.06);
+  border-radius: 0 0 36px 36px;
+}
+.app-bottom .me { width: 26px; height: 26px; border-radius: 50%; outline: 1.5px solid #f2f2f2; outline-offset: 1px; stroke: none; }
+
+/* ----- la app en pantalla completa (después de que el celular se expande) ----- */
+/* barras de arriba y abajo a todo lo ancho; el contenido va centrado como la app en computadora */
+.app-full { position: absolute; inset: 0; opacity: 0; }
+.app-full svg { width: 23px; height: 23px; fill: none; stroke: #f2f2f2; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+.app-full .app-top, .app-full .app-bottom { border-radius: 0; }
+.app-full .app-top { padding: 8px max(16px, calc(50% - var(--pw) / 2 - 40px)) 0; }
+.app-full .app-bottom { padding: 0 max(22px, calc(50% - var(--pw) / 2)) 6px; }
+.app-full .me { width: 26px; height: 26px; border-radius: 50%; outline: 1.5px solid #f2f2f2; outline-offset: 1px; stroke: none; }
+
+/* ----- los posts (pasan con el scroll normal por debajo del celular) ----- */
+.feed-spacer { pointer-events: none; }        /* su altura la pone js/feed.js */
+.posts {
+  position: relative; z-index: 5;
+  width: var(--pw); margin: 0 auto;
+  padding: 64px 0 80px;                        /* deja libre lo que tapan las barras de la app */
+  background: #0b0b0c;
+  color: #f2f2f2;
+  font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  opacity: 0;                                  /* aparece con el celular (js/feed.js) */
+}
+/* encabezado del perfil de la cuenta del grupo */
+.profile { display: flex; align-items: center; gap: 14px; padding: 4px 14px 12px; }
+.profile-pic { width: 72px; height: 72px; flex: none; border-radius: 50%; }
+.profile-text { display: grid; gap: 2px; line-height: 1.25; }
+.profile-text b { font-size: 16px; }
+.profile-text small { font-size: 13px; color: #aaa; }
+.profile-text span { font-size: 13px; color: #ddd; }
+
+.stories {
+  display: flex; gap: 14px; overflow: hidden;
+  padding: 6px 14px 14px;
+  border-bottom: 1px solid rgba(255,255,255,.06);
+}
+.story-ring { display: grid; justify-items: center; gap: 5px; font-size: 11px; }
+.story-ring b { font-weight: 400; color: #ddd; }
+.story-ring img {
+  width: 58px; height: 58px; border-radius: 50%; object-fit: cover;
+  padding: 2px; background: #0b0b0c;
+  outline: 2px solid #e8682c; outline-offset: 1px;   /* aro de "historia nueva" (atardecer) */
+}
+.post { padding: 12px 0 26px; }
+.post-head { display: flex; align-items: center; gap: 10px; padding: 0 12px 10px; font-size: 14px; }
+.post-head .avatar { width: 34px; height: 34px; flex: none; border-radius: 50%; }
+.post-head span { display: grid; line-height: 1.2; }
+.post-head small { font-size: 12px; color: #aaa; }
+.post-photo { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
+.post-actions { display: flex; gap: 16px; padding: 10px 12px 6px; }
+.post-actions .save { margin-left: auto; }
+.post-actions svg { width: 25px; height: 25px; fill: none; stroke: #f2f2f2; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+.caption {
+  margin: 0; padding: 0 12px;
+  font-size: 16px; line-height: 1.55;
+}
+.caption > b:first-child { margin-right: .35em; }
+
+/* el texto del post aparece palabra por palabra con el scroll (js/feed.js decide cuáles) */
+.js .caption .sw {
+  display: inline-block;
+  opacity: 0; transform: translateY(.4em);
+  transition: opacity .7s ease-out, transform .7s cubic-bezier(.2,.8,.2,1);
+}
+.js .caption .sw.lit { opacity: 1; transform: none; }
+.caption mark {
+  color: inherit; background-color: transparent;
+  background-image: linear-gradient(100deg, rgba(196,24,32,.6) 0, rgba(196,24,32,.9) .3em, rgba(196,24,32,.85) calc(100% - .3em), rgba(196,24,32,.55) 100%);
+  background-repeat: no-repeat; background-position: left 62%; background-size: 0% 80%;
+  padding: 0 .12em; margin: 0 -.06em;
+  box-decoration-break: clone; -webkit-box-decoration-break: clone;
+  transition: background-size .6s cubic-bezier(.3,.7,.3,1) .2s;
+}
+.caption mark.lit { background-size: 100% 80%; }
+.caption mark.gold {
+  background-image: linear-gradient(100deg, rgba(240,150,40,.6) 0, rgba(245,165,50,.9) .3em, rgba(240,150,40,.85) calc(100% - .3em), rgba(240,150,40,.55) 100%);
+  color: #1a120a; font-weight: 700;
+}
+.caption a { color: #ffd2a1; text-decoration: underline; text-underline-offset: 3px; }
+.caption a:hover, .caption a:focus-visible { color: #fff; }
+
+/* en celular, el "celular" ocupa casi toda la pantalla: se siente como abrir la app */
+@media (max-width: 480px) {
+  .phone { border-width: 8px; border-radius: 34px; width: calc(var(--pw) + 16px); height: calc(var(--ph) + 16px); }
+  .app-top { border-radius: 26px 26px 0 0; }
+  .app-bottom { border-radius: 0 0 26px 26px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .big-line mark, .caption mark, .js .caption .sw { transition: none; }
+}
+
+/* dentro de la app, el botón de sonido baja para no tapar los íconos de la barra de arriba */
+html.in-app #sound-ctl { top: 66px; }
+
+/* créditos de cada foto, en una esquina */
+.media { position: relative; }
+.credit {
+  position: absolute; z-index: 2;
+  left: 10px; bottom: 10px;
+  padding: 3px 8px; border-radius: 999px;
+  background: rgba(0,0,0,.55); color: rgba(255,255,255,.9);
+  font-size: 11px; letter-spacing: .02em;
+  pointer-events: none;
+}
+.slide .credit { top: 12px; left: 12px; bottom: auto; }       /* en el carrusel, arriba (abajo va el texto) */
+.st-frame .credit { top: 66px; left: 14px; bottom: auto; }    /* en la historia, debajo del encabezado */

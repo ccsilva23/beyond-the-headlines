@@ -1,0 +1,102 @@
+/* ---------- primera parte de la historia ---------- */
+/* La escena (.sticky) se queda fija y la historia sube por encima de la foto con el scroll normal
+   del navegador: así el texto se mueve igual de suave en cualquier navegador. */
+.scene-spacer { pointer-events: none; }      /* su altura la pone js/headlines.js */
+
+/* oscurece la foto cuando entra la historia (la anima js/headlines.js) */
+.story-dim {
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(8,8,10,.55), rgba(8,8,10,.75));
+  opacity: 0;
+}
+
+/* La historia es alta (su altura la pone js/story.js según cuántas palabras tiene)
+   y el texto (.story-pin) se queda fijo en el centro mientras se hace scroll. */
+.story {
+  position: relative; z-index: 5;            /* encima de la escena fija */
+  color: #f1ece2;
+}
+.story-pin {
+  position: sticky; top: 0;
+  height: 100vh; height: 100svh;
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex; flex-direction: column; justify-content: center;
+}
+.story-label {
+  margin: 0 0 28px;
+  font-family: "Anton", Impact, sans-serif;
+  font-size: 14px; letter-spacing: .32em; text-transform: uppercase;
+  color: #d0242b;
+}
+.story-p {
+  margin: 0 0 1.4em;
+  font-family: "Old Standard TT", Georgia, serif;
+  font-size: clamp(19px, 2.4vw, 25px);
+  line-height: 1.7;
+  text-wrap: pretty;
+  text-shadow: 0 1px 12px rgba(0,0,0,.5);
+}
+
+/* "party school" con el mismo marcador rojo de los periódicos (letra clara) */
+.story mark {
+  color: inherit; background-color: transparent;
+  background-image: linear-gradient(100deg, rgba(196,24,32,.6) 0, rgba(196,24,32,.9) .3em, rgba(196,24,32,.85) calc(100% - .3em), rgba(196,24,32,.55) 100%);
+  background-repeat: no-repeat; background-position: left 62%;
+  background-size: 0% 78%;
+  padding: 0 .12em; margin: 0 -.06em;
+  box-decoration-break: clone; -webkit-box-decoration-break: clone;
+  transition: background-size .6s cubic-bezier(.3,.7,.3,1) .2s;
+}
+.story mark.lit { background-size: 100% 78%; }
+
+/* el texto aparece palabra por palabra con el scroll (js/story.js decide cuáles se encienden) */
+/* cada palabra empieza invisible y aparece subiendo un poquito, despacio */
+.js .story .sw {
+  display: inline-block;                     /* para poder moverla (las líneas se acomodan igual) */
+  opacity: 0;
+  transform: translateY(.45em);
+  transition: opacity .8s ease-out, transform .8s cubic-bezier(.2,.8,.2,1);
+}
+.js .story .sw.lit { opacity: 1; transform: none; }
+.js .story-label {
+  opacity: 0; transform: translateY(12px);
+  transition: opacity .6s ease-out, transform .6s ease-out;
+}
+.js .story-label.lit { opacity: 1; transform: none; }
+
+/* letras de la pregunta que se lleva el viento */
+.q-title .ch, .q-answer .ch { display: inline-block; }
+.q-title .keep, .q-answer .keep { white-space: nowrap; }   /* la palabra nunca se parte */
+
+@media (prefers-reduced-motion: reduce) {
+  .story mark, .js .story .sw, .js .story-label { transition: none; }
+}
+
+/* ---------- pausa a negro al terminar la primera parte ---------- */
+.to-black {
+  position: absolute; inset: 0; z-index: 4; pointer-events: none;
+  background: #050505;
+  opacity: 0;
+  transition: opacity 1.4s ease-in-out;
+}
+.blackout .to-black { opacity: 1; }
+.story-pin { transition: opacity 1s ease-in-out; }
+.story.done .story-pin { opacity: 0; }
+
+/* ---------- links dentro de la historia ---------- */
+.story a {
+  color: #ffd2a1;
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px;
+}
+.story a:hover, .story a:focus-visible { color: #fff; }
+.story a:focus-visible { outline: 2px solid #ffd2a1; outline-offset: 3px; border-radius: 2px; }
+
+/* marcador dorado (atardecer) para lo positivo: contrasta con el rojo de los periódicos */
+.story mark.gold {
+  background-image: linear-gradient(100deg, rgba(240,150,40,.6) 0, rgba(245,165,50,.9) .3em, rgba(240,150,40,.85) calc(100% - .3em), rgba(240,150,40,.55) 100%);
+  color: #1a120a;
+  font-weight: 700;
+  text-shadow: none;                         /* la sombra del párrafo lo emborronaba sobre el dorado */
+}

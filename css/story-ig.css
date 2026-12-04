@@ -1,0 +1,347 @@
+/* ---------- notificación: "Olivia mentioned you in her story." ---------- */
+.st-notif {
+  position: absolute; top: 66px; left: 50%; z-index: 4;
+  width: min(var(--pw), 92vw);
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255,255,255,.1); border-radius: 16px;
+  background: rgba(30,30,34,.96);
+  box-shadow: 0 12px 30px rgba(0,0,0,.5);
+  color: #f2f2f2; font: inherit; font-size: 14px; text-align: left;
+  transform: translate(-50%, -140%);          /* escondida arriba; js/olivia.js la baja */
+  opacity: 0;
+  cursor: pointer; pointer-events: auto;
+}
+.st-notif-text { flex: 1; line-height: 1.3; }
+.st-notif-cta { font-size: 13px; font-weight: 600; color: #4aa3ff; }
+.st-notif:focus-visible { outline: 2px solid #ffd2a1; outline-offset: 2px; }
+
+/* círculo gris (foto de perfil de Olivia que llegará después) con aro de "historia nueva" */
+.ph-avatar {
+  position: relative; inset: auto;
+  width: 38px; height: 38px; flex: none; border-radius: 50%;
+  outline: 2px solid #e8682c; outline-offset: 2px;
+}
+.ph-avatar::before { width: 14px; height: 10px; margin: -5px 0 0 -7px; border-width: 1.5px; border-radius: 3px; background: none; }
+.ph-avatar span { display: none; }
+
+/* ---------- la historia ---------- */
+.story-layer {
+  z-index: 8;
+  display: grid; place-items: center;
+  background: #000;
+  opacity: 0; visibility: hidden;            /* js/olivia.js la abre */
+  font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: #fff;
+}
+.story-layer.open { visibility: visible; }
+.st-view {
+  position: relative;
+  width: min(430px, 100vw, calc(100vh * 9 / 16));
+  aspect-ratio: 9 / 16;
+  max-height: 100vh;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #111;
+}
+@supports (height: 1svh) { .st-view { width: min(430px, 100vw, calc(100svh * 9 / 16)); max-height: 100svh; } }
+
+/* barritas de progreso arriba (una por pantalla de la historia) */
+.st-bars { position: absolute; top: 10px; left: 10px; right: 10px; z-index: 5; display: flex; gap: 4px; }
+.st-bars i { flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,.3); overflow: hidden; }
+.st-bars b { display: block; height: 100%; background: #fff; transform: scaleX(0); transform-origin: left; transition: transform .25s ease; }
+.st-bars i.done b { transform: scaleX(1); }
+.st-bars i.now b { transform: scaleX(1); }   /* la pantalla actual (no se pasa sola: se avanza tocando) */
+
+.st-head {
+  position: absolute; top: 22px; left: 12px; right: 12px; z-index: 5;
+  display: flex; align-items: center; gap: 10px; font-size: 14px;
+  text-shadow: 0 1px 4px rgba(0,0,0,.5);
+}
+.st-head .ph-avatar { width: 30px; height: 30px; outline: none; }
+
+/* sticker de música (como las historias con canción): prende/apaga la música de esta historia */
+.music {
+  margin-left: auto;
+  display: inline-flex; align-items: center; gap: 6px;
+  max-width: 60%;
+  padding: 5px 10px; border: 0; border-radius: 999px;
+  background: rgba(0,0,0,.45); color: #fff;
+  font: inherit; font-size: 12px; cursor: pointer;
+}
+.music svg { width: 14px; height: 14px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.music-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.music:focus-visible { outline: 2px solid #ffd2a1; outline-offset: 2px; }
+.eq { display: inline-flex; gap: 2px; align-items: flex-end; height: 10px; }
+.eq i { width: 2px; height: 100%; background: #fff; transform-origin: bottom; animation: st-eq .9s ease-in-out infinite; }
+.eq i:nth-child(2) { animation-delay: .2s; } .eq i:nth-child(3) { animation-delay: .4s; }
+@keyframes st-eq { 0%, 100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
+.music[aria-pressed="false"] .eq i { animation: none; transform: scaleY(.3); }
+
+/* cada pantalla de la historia (solo se ve la actual; cambian con un fundido) */
+.st-frame {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 70px 22px 34px;
+  opacity: 0; transform: scale(1.02);
+  transition: opacity .45s ease, transform .6s cubic-bezier(.2,.8,.2,1);
+}
+.st-frame.now { opacity: 1; transform: none; }
+.st-text {
+  position: relative; z-index: 1; margin: 0;
+  font-family: "Old Standard TT", Georgia, serif;
+  font-size: clamp(15px, calc(min(430px, 100vw) / 26), 17.5px);
+  line-height: 1.55;
+}
+
+/* 1: de Long Island a UCSB */
+.st-f1 { background: radial-gradient(circle at 80% 10%, rgba(232,104,44,.35), transparent 50%), linear-gradient(180deg, #1a1d2b, #0e0f14 70%); justify-content: center; gap: 16px; }
+/* Maqueta 3D en miniatura. Todo arranca cuando esta pantalla se muestra (.now) y se reinicia si regresas.
+   Tiempos: mapa 0s · edificios 0.3–1.1s · despega 0.9s · vuela 2.6s · aterriza 3.5s · palmeras y sol 3.4–4.4s
+   (solo se animan transform y opacity: fluido también en Firefox) */
+.route { position: relative; perspective: 760px; perspective-origin: 50% 0%; margin: -6px 3% -34px 6%; pointer-events: none; }
+.map3d { position: relative; aspect-ratio: 320 / 207; transform-style: preserve-3d; transform: rotateX(54deg); }
+.st-f1.now .route { animation: st-fade .6s ease-out both; }
+.st-f1.now .map3d { animation: st-tilt 1.1s cubic-bezier(.2,.8,.25,1) both; }
+@keyframes st-tilt { from { transform: rotateX(18deg) scale(.86); } to { transform: rotateX(54deg); } }
+.m-layer { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.m-edge { transform: translateZ(calc(var(--z) * 1.4px)); fill: #1d1512; }            /* el grosor de la maqueta */
+.m-edge:last-of-type { fill: #3a2a22; }
+.usa { fill: url(#land); stroke: rgba(255,230,200,.55); stroke-width: .9; stroke-linejoin: round; }
+.route-line { fill: none; stroke: #ffd2a1; stroke-width: 2.4; stroke-dasharray: 5 6; stroke-linecap: round; }
+.route-mask { fill: none; stroke: #fff; stroke-width: 12; stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+.st-f1.now .route-mask { animation: st-draw 2.6s cubic-bezier(.45,0,.4,1) .9s both; }
+@keyframes st-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.route-dot { fill: #fff; }
+.route-dot.sb { fill: #e8682c; transform-box: fill-box; transform-origin: center; }
+.st-f1.now .route-dot.sb { animation: st-arrive .9s ease-out 3.4s both; }
+@keyframes st-arrive { 0% { transform: scale(1); } 40% { transform: scale(2.2); } 100% { transform: scale(1); } }
+/* el avión: aparece al despegar, sube en medio del viaje (su sombra se queda en el mapa) y baja al aterrizar */
+.plane path { fill: #fff; }
+.plane-shadow path { fill: rgba(0,0,0,.5); }
+.plane { opacity: 0; }
+.st-f1.now .plane { animation: st-flight 3.8s linear both; }
+@keyframes st-flight { 0%, 23% { opacity: 0; } 27%, 88% { opacity: 1; } 100% { opacity: 0; } }
+.st-f1.now .m-air { animation: st-alt 2.6s ease-in-out .9s both; }
+@keyframes st-alt { 0% { transform: translateZ(0); } 45% { transform: translateZ(34px); } 100% { transform: translateZ(2px); } }
+/* lo que está "de pie" sobre el mapa (edificios, palmeras, letreros) */
+.pin { position: absolute; width: 0; height: 0; transform-style: preserve-3d; }
+.stand { position: absolute; left: 0; bottom: 0; transform: translateX(-50%) rotateX(-90deg); transform-origin: 50% 100%; }
+.skyline { display: block; width: 46px; height: 36px; overflow: visible; }
+.palms { display: block; width: 62px; height: 36px; overflow: visible; }
+.bld { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0); }
+.bld-ant { stroke: #c9d3e3; stroke-width: .8; opacity: 0; }
+.st-f1.now .bld { animation: st-rise .6s cubic-bezier(.2,.8,.3,1.1) calc(.3s + var(--i) * .1s) both; }
+.st-f1.now .bld-ant { animation: st-fade .3s ease-out 1.1s both; }
+@keyframes st-rise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes st-fade { from { opacity: 0; } to { opacity: 1; } }
+.palm-in { transform-box: fill-box; transform-origin: 50% 100%; transform: scale(0); }
+.trunk { fill: none; stroke: #b98b5e; stroke-width: 1.8; stroke-linecap: round; }
+.frond { fill: none; stroke: #6fcf8e; stroke-width: 1.7; stroke-linecap: round; }
+.st-f1.now .palm-in { animation: st-grow .7s cubic-bezier(.2,.9,.3,1.25) calc(3.45s + var(--i) * .15s) both, st-sway 3.2s ease-in-out calc(4.3s + var(--i) * .3s) infinite alternate; }
+@keyframes st-grow { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes st-sway { from { transform: rotate(-2deg); } to { transform: rotate(2.5deg); } }
+.ca-sun { position: absolute; left: -18px; bottom: 12px; width: 16px; height: 16px; border-radius: 50%;
+  background: radial-gradient(circle, #ffd27a 0 45%, rgba(255,150,60,.55) 60%, transparent 72%); opacity: 0; }
+.st-f1.now .ca-sun { animation: st-fade .9s ease-out 3.4s both; }
+.chip {
+  position: absolute; bottom: 100%; margin-bottom: 3px;
+  padding: 2px 7px; border-radius: 999px; white-space: nowrap;
+  background: rgba(0,0,0,.6); color: #fff; font-size: 10px; line-height: 1.3; opacity: 0;
+}
+.pin-ny .chip { right: 8px; }
+.pin-sb .chip { left: 24px; }
+.st-f1.now .pin-ny .chip { animation: st-fade .5s ease-out .7s both; }
+.st-f1.now .pin-sb .chip { animation: st-fade .5s ease-out 3.6s both; }
+
+/* citas: grandes, con comillas y fondo */
+.st-quote { justify-content: center; }
+.st-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.st-quote::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.35), rgba(0,0,0,.7)); }
+.quote {
+  position: relative; z-index: 1; margin: 0;
+  padding: 18px 18px 18px 22px;
+  border-left: 4px solid #f0962a;
+  background: rgba(0,0,0,.45);
+  border-radius: 0 14px 14px 0;
+  font-family: "Old Standard TT", Georgia, serif; font-style: italic;
+  font-size: clamp(18px, calc(min(430px, 100vw) / 19), 22px);
+  line-height: 1.45;
+}
+.ph-polaroid {                                   /* foto de Olivia (pendiente) como polaroid pegada */
+  position: absolute; inset: auto; top: 70px; right: 22px; z-index: 1;
+  width: 42%; aspect-ratio: 4 / 5;
+  border: 6px solid #f4f1ea; border-bottom-width: 22px;
+  transform: rotate(4deg);
+  box-shadow: 0 10px 24px rgba(0,0,0,.5);
+  font-size: 9px;
+}
+.ph-photo { position: relative; inset: auto; width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; margin-bottom: 16px; }
+.st-f3 { background: linear-gradient(180deg, #14161d, #0c0c10); justify-content: center; }
+.ph-full { z-index: 0; }
+
+/* navegación: tocar a los lados (celular) o flechas (computadora) */
+.st-tap { position: absolute; top: 60px; bottom: 0; z-index: 3; width: 35%; border: 0; background: none; cursor: pointer; }
+.st-tap.st-prev { left: 0; } .st-tap.st-next { right: 0; width: 45%; }
+.st-arrow {
+  position: absolute; top: 50%; z-index: 6;
+  width: 32px; height: 32px; margin-top: -16px;
+  border: 0; border-radius: 50%; background: rgba(255,255,255,.9);
+  display: grid; place-items: center; cursor: pointer;
+}
+.st-arrow svg { width: 18px; height: 18px; fill: none; stroke: #111; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.st-arrow.st-prev { left: 8px; } .st-arrow.st-next { right: 8px; }
+.st-arrow[disabled] { opacity: 0; pointer-events: none; }
+.st-tap:focus-visible, .st-arrow:focus-visible { outline: 2px solid #ffd2a1; outline-offset: -4px; }
+@media (hover: none) and (pointer: coarse) { .st-arrow { display: none; } }   /* en celular: tocar / deslizar */
+
+.np { position: relative; }
+.np .post-head { position: relative; }
+.np .music { background: rgba(255,255,255,.08); }
+
+/* ---------- de una historia a la siguiente: se desliza de lado (js/olivia.js) ---------- */
+.st-stage { position: relative; overflow: hidden; border-radius: 14px; }
+.st-breck { position: absolute; inset: 0; transform: translateX(100%); visibility: hidden; }
+/* mientras la historia está abierta la página no se mueve (se avanza tocando, como en Instagram) */
+html { scrollbar-gutter: stable; }
+html.story-lock { overflow: hidden; }
+html.story-lock .story-layer { touch-action: none; }
+.st-hint {
+  position: absolute; left: 50%; bottom: 18px; z-index: 6; margin: 0; transform: translateX(-50%);
+  padding: 6px 12px; border-radius: 999px; background: rgba(0,0,0,.65); color: #fff;
+  font-size: 12px; white-space: nowrap; opacity: 0; pointer-events: none;
+}
+.br-f3::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,8,14,.55), rgba(10,8,14,.88)); }
+.st-view:not(.live) { pointer-events: none; }
+.st-avatar { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; object-position: 50% 30%; }
+
+/* Breck: pregunta → quién es → las historias que escuchó → su cita */
+.st-breck .st-bg { object-position: 50% 30%; }
+.br-f1 { justify-content: center; gap: 26px; }
+.br-f1::after, .br-f2::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+.br-f1::after { background: linear-gradient(180deg, rgba(8,10,18,.82), rgba(8,10,18,.9)); }
+.br-f2::after { background: linear-gradient(180deg, rgba(0,0,0,0) 18%, rgba(0,0,0,.78) 46%, rgba(0,0,0,.92)); }
+.br-q, .br-ask, .br-name { position: relative; z-index: 1; margin: 0; }
+.br-q { font-family: "Old Standard TT", Georgia, serif; font-weight: 700; font-size: clamp(22px, calc(min(430px, 100vw) / 15), 28px); line-height: 1.25; }
+.br-ask { display: flex; align-items: center; gap: 14px; font-size: 15px; line-height: 1.4; }
+.br-ask p { margin: 0; }
+.br-ring { width: 58px; height: 58px; flex: none; border-radius: 50%; object-fit: cover; object-position: 50% 30%;
+  border: 3px solid #111; outline: 2.5px solid #e8682c; }
+.br-name { margin-bottom: 10px; font-size: 13px; font-weight: 600; color: #ffd2a1; }
+.br-f3 { justify-content: center; background: radial-gradient(circle at 20% 15%, rgba(232,104,44,.28), transparent 55%), linear-gradient(180deg, #19141c, #0c0b10); }
+/* la pregunta y Breck entran uno tras otro */
+.st-breck.live .br-f1.now .br-q { animation: br-up .7s cubic-bezier(.2,.8,.25,1) .5s both; }
+.st-breck.live .br-f1.now .br-ask { animation: br-up .7s cubic-bezier(.2,.8,.25,1) 1.3s both; }
+@keyframes br-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 480px) { .st-view, .st-stage { border-radius: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .st-frame, .st-bars b { transition: none; }
+  .eq i, .st-f1.now *, .st-f1.now .route, .st-breck * { animation: none !important; }
+  .bld, .palm-in { transform: none; } .route-mask { stroke-dashoffset: 0; } .ca-sun, .bld-ant, .chip { opacity: 1; }
+  .plane { display: none; }
+}
+/* en computadora hay flechas a los lados: más margen para que no tapen el texto */
+@media (hover: hover) and (pointer: fine) { .st-frame { padding-left: 48px; padding-right: 48px; } }
+/* con la historia abierta, el control de sonido va abajo para no tapar las barritas */
+html.in-story #sound-ctl { top: auto; bottom: 16px; }
+
+/* ---------- reproductor de canciones (js/music.js) ---------- */
+#now-playing {
+  position: fixed; left: 14px; bottom: 72px; z-index: 1450;   /* arriba de la barra de abajo de la app */
+  width: 236px; max-width: calc(100vw - 28px);
+  font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  opacity: 0; visibility: hidden;
+  translate: var(--px, 0px) var(--py, 0px);                  /* donde lo dejó el usuario (arrastrándolo) */
+  transition: opacity .6s ease, visibility 0s .6s;
+  touch-action: none;
+}
+#now-playing.show { opacity: 1; visibility: visible; transition: opacity .6s ease; }
+#now-playing.dragging { transition: none; }
+#now-playing.dragging .pl-box { box-shadow: 0 18px 40px rgba(0,0,0,.6); transform: scale(1.03); }
+.pl-box {
+  position: relative; overflow: hidden;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  padding: 6px 8px 8px 6px; border-radius: 999px;
+  background: rgba(18,18,22,.9); border: 1px solid rgba(255,255,255,.1);
+  box-shadow: 0 10px 28px rgba(0,0,0,.45); color: #fff;
+  transition: border-radius .3s ease, transform .2s ease, box-shadow .2s ease;
+}
+.player.open .pl-box { border-radius: 18px; }
+/* el disco: un vinilo que gira mientras suena (y frena suave al pausar: js/music.js) */
+.pl-disc {
+  flex: none; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%;
+  background: none; cursor: grab; touch-action: none;
+}
+.pl-disc:active { cursor: grabbing; }
+.pl-disc:focus-visible { outline: 2px solid #ffd2a1; outline-offset: 2px; }
+.pl-vinyl {
+  position: relative; display: block; width: 100%; height: 100%; border-radius: 50%;
+  background:
+    repeating-radial-gradient(circle, #141417 0 1.5px, #24242a 1.5px 2.6px),
+    #18181c;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.12), 0 2px 8px rgba(0,0,0,.5);
+  will-change: transform;
+}
+.pl-label {
+  position: absolute; inset: 30%; border-radius: 50%;
+  background: conic-gradient(from 0deg, #e8682c, #f2a33a, #c2304a, #e8682c);
+  box-shadow: 0 0 0 1px rgba(0,0,0,.4);
+}
+.pl-label::after { content: ""; position: absolute; inset: 40%; border-radius: 50%; background: #0b0b0c; }
+.pl-shine {                                                  /* brillo que no gira: el disco "pasa" debajo */
+  position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(from 30deg, transparent 0 8%, rgba(255,255,255,.22) 12%, transparent 18% 58%, rgba(255,255,255,.12) 62%, transparent 68%);
+}
+.pl-info { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
+.pl-title { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pl-artist { font-size: 11px; color: #b8b8c0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pl-box button:not(.pl-disc) {
+  width: 32px; height: 32px; flex: none; border: 0; border-radius: 50%;
+  display: grid; place-items: center; background: none; cursor: pointer; color: #fff;
+}
+.pl-box button:not(.pl-disc):hover { background: rgba(255,255,255,.1); }
+.pl-box button:focus-visible { outline: 2px solid #ffd2a1; outline-offset: 1px; }
+.pl-box button svg { width: 15px; height: 15px; fill: #fff; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pl-box button.pl-toggle { background: #fff; }
+.pl-box button.pl-toggle:hover { background: #e9e9e9; }
+.pl-toggle svg { fill: #111 !important; stroke: #111 !important; }
+.pl-toggle .i-pause { display: none; }
+.pl-toggle:not(.is-paused) .i-play { display: none; }
+.pl-toggle:not(.is-paused) .i-pause { display: block; }
+/* más controles (al tocar el disco): anterior, siguiente y el volumen de la música */
+.pl-more { display: none; flex-basis: 100%; align-items: center; gap: 4px; padding: 2px 2px 4px; }
+.player.open .pl-more { display: flex; animation: pl-more-in .3s ease both; }
+@keyframes pl-more-in { from { opacity: 0; transform: translateY(-4px); } }
+.pl-vol { flex: 1; display: flex; align-items: center; gap: 6px; min-width: 0; padding-left: 6px; }
+.pl-vol svg { width: 16px; height: 16px; flex: none; fill: none; stroke: #cfcfd6; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pl-vol input { flex: 1; min-width: 0; accent-color: #e8682c; height: 24px; cursor: pointer; }
+.pl-bar { position: absolute; left: 14px; right: 14px; bottom: 2px; height: 2px; border-radius: 1px; background: rgba(255,255,255,.12); overflow: hidden; }
+.pl-bar i { display: block; height: 100%; background: #e8682c; transform: scaleX(0); transform-origin: left; }
+.pl-hint {
+  margin: 0 0 8px; padding: 6px 12px; width: max-content; max-width: 100%;
+  border-radius: 999px; background: #e8682c; color: #fff;
+  font: 600 12px/1.2 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  animation: pl-hint-pulse 1.4s ease-in-out infinite;
+}
+@keyframes pl-hint-pulse { 50% { transform: scale(1.05); } }
+html.in-story #now-playing { opacity: 0; visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .pl-hint { animation: none; } }
+.post-head .music { margin-left: auto; max-width: 55%; background: rgba(255,255,255,.08); }
+
+/* fundido a oscuro al salir de las historias (js/olivia.js) */
+.veil { position: fixed; inset: 0; z-index: 60; background: #0b0b0c; opacity: 0; pointer-events: none; }
+
+/* el reproductor es solo el disco (se puede mover); al pasar el mouse, o al tocarlo, aparece la información */
+#now-playing { width: auto; }
+#now-playing .pl-box { width: 52px; padding: 5px; gap: 8px; transition: width .35s cubic-bezier(.2,.8,.2,1), border-radius .3s ease, transform .2s ease, box-shadow .2s ease; }
+#now-playing .pl-disc { width: 42px; height: 42px; }
+#now-playing .pl-info, #now-playing .pl-toggle, #now-playing .pl-more, #now-playing .pl-bar { display: none; }
+#now-playing:is(:hover, :focus-within, .open):not(.dragging) .pl-box { width: 250px; padding: 6px 8px 8px 6px; border-radius: 18px; }
+#now-playing:is(:hover, :focus-within, .open):not(.dragging) .pl-info { display: flex; animation: pl-more-in .3s ease both; }
+#now-playing:is(:hover, :focus-within, .open):not(.dragging) .pl-toggle { display: grid; animation: pl-more-in .3s ease both; }
+#now-playing:is(:hover, :focus-within, .open):not(.dragging) .pl-more { display: flex; animation: pl-more-in .3s ease both; }
+#now-playing:is(:hover, :focus-within, .open):not(.dragging) .pl-bar { display: block; }
+/* mientras suena, un anillo de luz suave alrededor del disco */
+#now-playing.playing .pl-disc { box-shadow: 0 0 0 2px rgba(232,104,44,.35), 0 0 16px rgba(232,104,44,.35); border-radius: 50%; }
+@media (hover: none) { #now-playing:hover:not(.open) .pl-box { width: 52px; padding: 5px; border-radius: 999px; } #now-playing:hover:not(.open) :is(.pl-info, .pl-toggle, .pl-more, .pl-bar) { display: none; } }

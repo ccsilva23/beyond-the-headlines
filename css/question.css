@@ -1,0 +1,89 @@
+/* ---------- la gran pregunta: vive dentro de la misma escena fija que los periódicos ---------- */
+/* Dos capas de la misma foto: la "de periódico" abajo y la de color encima, invisible al principio.
+   Con el scroll solo aparece la de color (opacidad).
+   La versión en blanco y negro ya viene hecha como imagen (images/iv-sunset-bw.jpg):
+   un filtro CSS aquí se recalculaba en cada cuadro y trababa el scroll en compus con gráficos modestos. */
+.q-photo {
+  position: absolute; inset: -4%;
+  background: center 62% / cover no-repeat;
+  transform: scale(1.12);                  /* js/question.js la acerca cuando regresa el color */
+  will-change: transform;
+}
+.q-bw { background-image: url("../images/iv-sunset-bw.jpg"); }
+.q-color {
+  background-image: url("../images/iv-sunset.jpg");
+  opacity: 0;                              /* invisible = no se dibuja mientras caen los periódicos */
+  will-change: transform, opacity;
+}
+/* oscurece detrás del texto para que se lea sobre cualquier parte de la foto */
+.q-shade {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 55% at 50% 45%, rgba(0,0,0,.55), transparent 75%),
+    linear-gradient(180deg, rgba(0,0,0,.55) 0%, transparent 30%, transparent 70%, rgba(0,0,0,.6) 100%);
+}
+.q-text {
+  position: absolute; inset: 0; z-index: 3;
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  padding: 0 16px;
+  text-align: center;
+  pointer-events: none;                  /* no tapa los links de los periódicos */
+}
+.q-text > * { width: min(92vw, 980px); }
+.q-title {
+  margin: 0;
+  font-family: "Anton", Impact, sans-serif; font-weight: 400;
+  text-transform: uppercase;
+  font-size: clamp(40px, 9vw, 112px);
+  line-height: 1.02; letter-spacing: .015em; word-spacing: .05em;
+  text-wrap: balance;
+  color: #ece7dc;
+  text-shadow: 0 2px 6px rgba(0,0,0,.35);  /* sombra chica: la grande hacía que cada palabra tardara en aparecer */
+}
+/* cada palabra entra por separado (la anima js/question.js) */
+.q-title .w {
+  display: inline-block;
+  opacity: 0;
+}
+/* "leave out?" con el mismo marcador rojo de los periódicos; la letra se queda clara */
+.q-title mark {
+  color: inherit; background-color: transparent;
+  background-image: linear-gradient(100deg, rgba(196,24,32,.6) 0, rgba(196,24,32,.9) .3em, rgba(196,24,32,.85) calc(100% - .3em), rgba(196,24,32,.55) 100%);
+  background-repeat: no-repeat; background-position: left 62%;
+  background-size: 0% 74%;
+  transition: background-size .5s cubic-bezier(.3,.7,.3,1);
+  transition-delay: var(--mark-delay, 0ms);
+  padding: 0 .1em; margin: 0 -.05em;
+  box-decoration-break: clone; -webkit-box-decoration-break: clone;
+}
+.q-title.marked mark { background-size: 100% 74%; }
+
+.q-answer {
+  margin: clamp(22px, 4vh, 40px) auto 0;
+  max-width: 36ch;
+  text-wrap: balance;
+  font-family: "Old Standard TT", Georgia, serif; font-style: italic;
+  font-size: clamp(20px, 3.4vw, 34px);
+  line-height: 1.35;
+  color: #f4efe6;
+  text-shadow: 0 1px 14px rgba(0,0,0,.6);
+  opacity: 0;                              /* la anima js/question.js */
+}
+/* la palabra "color" toma los tonos del atardecer */
+.q-answer .sunset {
+  font-style: normal; font-weight: 700;
+  background: linear-gradient(90deg, #ffb347, #ff6a2b 55%, #e8452c);
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent;
+}
+
+.q-credit {
+  position: absolute; right: 14px; bottom: 12px; z-index: 3; margin: 0;
+  font-size: 11px; letter-spacing: .1em; text-transform: uppercase;
+  color: rgba(255,255,255,.6);
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .q-title mark { transition: none; }
+}
