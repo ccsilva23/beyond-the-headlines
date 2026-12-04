@@ -44,7 +44,7 @@ const Anim = (() => {
     const ease = k => k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
     const step = now => {
       const k = Math.min(1, (now - t0) / ms);
-      scrollTo({ top: y0 + (y - y0) * ease(k), behavior: "instant" });
+      scrollTo({ top: y0 + (y - y0) * ease(k), behavior: "auto" });
       glideRaf = k < 1 ? requestAnimationFrame(step) : 0;
     };
     glideRaf = requestAnimationFrame(step);
