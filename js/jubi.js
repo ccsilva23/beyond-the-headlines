@@ -109,9 +109,18 @@
       credit.className = "credit jb-credit";
       block.querySelector(".jb-media").append(credit);
       const setCredit = k => {
-        const c = rd.imgs.find(img => img.dataset.k === k)?.dataset.credit;
-        credit.textContent = c ? "Photo: " + c : "";
-        credit.hidden = !c;
+        const img = rd.imgs.find(img => img.dataset.k === k);
+        const c = img?.dataset.credit, cap = img?.dataset.caption || img?.alt, quote = img?.dataset.quote;
+        credit.textContent = "";
+        credit.classList.toggle("has-quote", !!quote);
+        if (quote) {                                       // una cita del entrevistado sobre su foto
+          const q = document.createElement("span"); q.className = "jb-cap-quote";
+          q.textContent = "“" + quote + "”";
+          const by = document.createElement("span"); by.className = "jb-cap-by"; by.textContent = "— " + (section.dataset.person || c);
+          credit.append(q, by);
+        } else if (cap) { const t = document.createElement("span"); t.className = "jb-cap"; t.textContent = cap; credit.append(t); }
+        if (c) credit.append("Photo: " + c);
+        credit.hidden = !c && !cap;
       };
       rd.imgs.find(img => img.dataset.k === rd.paras[0].dataset.media)?.classList.add("on");
       setCredit(rd.paras[0].dataset.media);

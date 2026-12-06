@@ -252,3 +252,13 @@
   .slide-chat .bubble, .slide-chat.active .bubble { opacity: 1; transform: none; animation: none; }
   .spinner, .sk-circle, .sk-line, .sk-photo { animation: none; }
 }
+
+/* último slide: la flecha de la derecha se vuelve "continuar" (apunta hacia abajo) y lleva a la siguiente parte */
+.nav.next.is-continue { width: 40px; height: 40px; margin-top: -20px; background: #f0962a; box-shadow: 0 4px 14px rgba(0,0,0,.45); }
+.nav.next.is-continue svg { width: 22px; height: 22px; stroke: #fff; transform: rotate(90deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .nav.next.is-continue { animation: nav-continue 1.6s ease-in-out infinite; }
+}
+@keyframes nav-continue { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+/* en celular también se ve, porque es la forma de seguir */
+@media (hover: none) and (pointer: coarse) { .nav.next.is-continue { display: grid; } }

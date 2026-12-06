@@ -14,6 +14,9 @@ document.querySelectorAll(".gc-scene").forEach((scene, idx) => {
   const thread = sec.querySelector(".gc-thread");
   const typing = sec.querySelector(".gc-typing");
   const msgs = [...thread.querySelectorAll(".gc-msg")];
+  // opcional: al terminar el chat, se agranda y aparece su retrato con su frase (como Jubi y Disson)
+  const hero = sec.querySelector(".jb-hero");
+  const EASE = "cubic-bezier(.2,.8,.2,1)";
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const dur = ms => reduce ? 1 : ms;
   const vh = () => innerHeight;
@@ -41,16 +44,17 @@ document.querySelectorAll(".gc-scene").forEach((scene, idx) => {
   // con notificación el chat se abre en .72; sin ella, apenas llegas
   const OPEN = notif ? .72 : .02;
   const START = notif ? 1.0 : .5;                         // el chat ya está abierto
-  let at = [], end = 0;
+  let at = [], end = 0, heroAt = Infinity;
   function plan() {
     let t = START;
     at = msgs.map(m => {
       const words = m.textContent.trim().split(/\s+/).length;
       const isPhoto = !!m.querySelector(".gc-photos"), isQ = m.classList.contains("gc-q");
-      const step = isPhoto ? .6 : isQ ? .9 : Math.min(1.5, Math.max(.5, words / 48));
+      const step = isPhoto ? .8 : isQ ? 1 : Math.min(1.7, Math.max(.6, words / 40));
       const mine = t; t += step; return mine;
     });
     end = t + .4;
+    if (hero) { heroAt = t + .5; end = heroAt + 1.6; }   // el retrato se queda un rato para leer su frase
     scene.style.height = (end + 1) * 100 + "vh";
   }
   // dónde termina cada mensaje dentro del hilo (se mide una vez; no cambia con el scroll)
@@ -73,6 +77,12 @@ document.querySelectorAll(".gc-scene").forEach((scene, idx) => {
       ani(chat, "open", on, [{ opacity: 0, transform: "translateY(-30%) scale(.2)" }, { opacity: 1, transform: "none" }],
         { duration: dur(600), easing: "cubic-bezier(.2,.85,.25,1)" }, 1.6);
       if (on) Sound.cue(KEY + "-open", Sound.storyOpen);
+    });
+    if (hero) once("hero", s >= heroAt, on => {
+      ani(chat, "out", on, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(1.25)" }], { duration: dur(550), easing: "cubic-bezier(.4,0,1,1)" });
+      ani(hero, "in", on, [{ opacity: 0 }, { opacity: 1 }], { duration: dur(700), delay: reduce ? 0 : 420 });
+      ani(hero.querySelector(".jb-portrait-wrap"), "in", on, [{ transform: "translateX(-24px) scale(1.04)" }, { transform: "none" }], { duration: dur(1200), delay: reduce ? 0 : 420, easing: EASE });
+      ani(hero.querySelector(".jb-quote"), "in", on, [{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }], { duration: dur(900), delay: reduce ? 0 : 850, easing: EASE });
     });
     // cuántos mensajes ya llegaron
     let n = 0;

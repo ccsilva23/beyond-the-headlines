@@ -2,6 +2,8 @@
 // - En celular se desliza con el dedo: es scroll horizontal nativo con "scroll-snap",
 //   así que se siente natural y suave en cualquier navegador.
 // - En computadora: flechitas a los lados (y las flechas del teclado).
+// - En el último slide, la flecha de la derecha cambia a "continuar" (apunta hacia abajo) y lleva a la
+//   siguiente parte para seguir con el scroll (también se ve en celular). Avisa con "carousel:continue".
 // - Los puntitos y el "1/7" muestran en qué slide vas.
 (() => {
   document.querySelectorAll(".np .carousel").forEach((carousel, ci) => {
@@ -21,7 +23,10 @@
       dots.forEach((d, k) => d.classList.toggle("on", k === i));
       counter.textContent = `${i + 1}/${slides.length}`;
       prev.disabled = i === 0;
-      next.disabled = i === slides.length - 1;
+      const last = i === slides.length - 1;
+      next.disabled = false;
+      next.classList.toggle("is-continue", last);
+      next.setAttribute("aria-label", last ? "Continue to the next part" : "Next slide");
       slides.forEach((s, k) => {
         s.setAttribute("aria-hidden", String(k !== i));
         s.classList.toggle("active", k === i);            // (los slides de mensaje se animan al llegar)
@@ -34,7 +39,10 @@
     const go = i => track.scrollTo({ left: Math.max(0, Math.min(slides.length - 1, i)) * track.clientWidth });
 
     prev.addEventListener("click", () => go(index - 1));
-    next.addEventListener("click", () => go(index + 1));
+    next.addEventListener("click", () => {
+      if (index === slides.length - 1) carousel.dispatchEvent(new CustomEvent("carousel:continue", { bubbles: true }));
+      else go(index + 1);
+    });
     track.addEventListener("keydown", e => {
       if (e.key === "ArrowRight") { e.preventDefault(); go(index + 1); }
       if (e.key === "ArrowLeft") { e.preventDefault(); go(index - 1); }

@@ -38,7 +38,7 @@
 .ef-cap b { margin-right: 4px; }
 
 /* el último consejo */
-.end-final { position: relative; height: 340vh; }
+.end-final { position: relative; height: 400vh; }
 .end-sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; display: grid; place-items: center; }
 @supports (height: 1svh) { .end-sticky { height: 100svh; } }
 .end-img {
@@ -65,3 +65,51 @@
   .ef-post, .end-img, .end-lead, .end-advice, .end-sign, .end-shade { transition: none; }
   .ef-post.in .ef-heart { animation: none; }
 }
+
+/* post con varias fotos (Emma): una grande arriba y cuatro abajo */
+.ef-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+.ef-grid img { aspect-ratio: 1; }
+.ef-grid img:first-child { grid-column: 1 / -1; aspect-ratio: 4 / 3; }
+
+/* videos de Claudia: quietos y sin sonido hasta que el lector toca play */
+.ef-video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: #000; }
+.ef-video.is-tall video { aspect-ratio: 4 / 5; }
+.ef-play {
+  position: absolute; inset: 0; margin: auto; width: 64px; height: 64px; border: 0; border-radius: 50%;
+  display: grid; place-items: center; cursor: pointer; color: #fff;
+  background: rgba(0, 0, 0, .55); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+  transition: opacity .3s, transform .2s;
+}
+.ef-play svg { width: 28px; height: 28px; fill: currentColor; }
+.ef-play .i-pause { display: none; }
+.ef-play:hover { transform: scale(1.06); }
+.ef-play:focus-visible { outline: 3px solid #f0962a; outline-offset: 3px; }
+.ef-video.is-playing .ef-play { opacity: 0; }
+.ef-video.is-playing .ef-play .i-play { display: none; }
+.ef-video.is-playing .ef-play .i-pause { display: block; }
+.ef-video.is-playing:hover .ef-play, .ef-video.is-playing .ef-play:focus-visible { opacity: 1; }
+@media (hover: none) { .ef-video.is-playing .ef-play { opacity: 0; } }
+
+/* ---------- los datos de Bianca: números grandes que aparecen al llegar ---------- */
+.end-stats { gap: clamp(22px, 4vh, 40px); padding-bottom: 7vh; }
+.end-stats .ds-stats-title { margin-bottom: 4px; }
+.end-stat {
+  display: grid; grid-template-columns: clamp(150px, 24vw, 270px) 1fr; column-gap: clamp(16px, 3vw, 32px); align-items: center;
+  padding-top: clamp(14px, 2.4vh, 22px); border-top: 1px solid rgba(255,255,255,.12);
+  opacity: 0; transform: translateY(22px);
+  transition: opacity .7s ease, transform .9s cubic-bezier(.2,.8,.2,1);
+}
+.end-stat b {
+  grid-row: span 2; font-family: "Anton", Impact, sans-serif; font-weight: 400;
+  font-size: clamp(48px, 9vw, 104px); line-height: .95; color: #f0962a; font-variant-numeric: tabular-nums;
+}
+.end-stat span { font-size: clamp(17px, 2vw, 22px); line-height: 1.4; color: #ece7dc; }
+.end-stats.in .end-stat { opacity: 1; transform: none; }
+.end-stats.in .end-stat:nth-of-type(2) { transition-delay: .25s; }
+.end-stats.in .end-stat:nth-of-type(3) { transition-delay: .5s; }
+.end-stats.in .end-stat:nth-of-type(4) { transition-delay: .75s; }
+@media (max-width: 560px) {
+  .end-stat { grid-template-columns: 1fr; }
+  .end-stat b { grid-row: auto; margin-bottom: 4px; }
+}
+@media (prefers-reduced-motion: reduce) { .end-stat { transition: none; opacity: 1; transform: none; } }

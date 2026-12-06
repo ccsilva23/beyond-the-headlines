@@ -106,3 +106,69 @@
 /* foto horizontal dentro del chat (Disson) */
 .gc-wide { width: min(320px, 70vw); }
 .gc-wide img { aspect-ratio: 4 / 3; }
+
+/* ---------- pantallas grandes: los chats más grandes y con letra más legible ---------- */
+@media (min-width: 1024px) and (min-height: 640px) {
+  .gc-chat { width: min(620px, 46vw); height: min(900px, 90vh); }
+  @supports (height: 1svh) { .gc-chat { height: min(900px, 90svh); } }
+  .gc-head { padding: 14px 18px; gap: 12px; }
+  .gc-group-av { width: 46px; height: 42px; }
+  .gc-group-av svg, .gc-group-av img { width: 32px; height: 32px; }
+  .gc-title b { font-size: 18px; }
+  .gc-title small { font-size: 14px; }
+  .gc-system { font-size: 14px; }
+  .gc-msg { padding-left: 46px; }
+  .gc-msg .gc-av, .gc-typing-av { width: 36px; height: 36px; }
+  .gc-name { left: 60px; top: -20px; font-size: 13px; }
+  .gc-msg.first { margin-top: 20px; }
+  .gc-b { padding: 12px 18px; border-radius: 22px; font-size: clamp(17px, 1.25vw, 21px); line-height: 1.5; }
+  .gc-em { font-size: clamp(18px, 1.35vw, 22px); }
+  .gc-photos { width: min(380px, 70%); }
+  .gc-wide { width: min(440px, 78%); }
+  .gc-photos .credit { font-size: 11px; }
+  .gc-q .gc-b { font-size: clamp(26px, 2.2vw, 34px); padding: 28px 24px; }
+}
+
+/* ---------- pantallas grandes: los chats sin el marco de teléfono ----------
+   Se quedan el encabezado (foto y nombre), las burbujas, "escribiendo…" y el ritmo de los mensajes;
+   se van el marco negro, las esquinas de celular y la barra de "Message…". En celular y tableta no cambia nada. */
+@media (min-width: 1024px) and (min-height: 640px) {
+  .dm-chat, .gc-chat {
+    width: min(780px, 58vw); height: 92vh;
+    background: none; border: 0; border-radius: 0;
+  }
+  @supports (height: 1svh) { .dm-chat, .gc-chat { height: 92svh; } }
+  .dm-chat .dm-input, .gc-chat .dm-input { display: none; }
+  .dm-chat .dm-back, .gc-chat .dm-back { display: none; }
+
+  /* encabezado: foto y nombre, con una línea suave abajo */
+  .dm-head, .gc-head { padding: 0 4px 16px; gap: 14px; border-bottom: 1px solid rgba(255,255,255,.12); font-size: 21px; }
+  .dm-head .dm-av, .dm-head .ph-avatar { width: 48px; height: 48px; }
+  .gc-group-av { width: 56px; height: 50px; }
+  .gc-group-av svg, .gc-group-av img { width: 38px; height: 38px; }
+  .gc-title b { font-size: 21px; }
+  .gc-title small { font-size: 15px; }
+
+  /* mensajes directos */
+  .dm-thread { padding: 22px 4px 8px; gap: 12px; }
+  .dm-day { font-size: 14px; }
+  .dm-photo { height: 44%; border-radius: 22px; }
+  .dm-bubble { max-width: 82%; padding: 16px 22px; border-radius: 26px; font-size: clamp(19px, 1.5vw, 24px); line-height: 1.45; }
+  .dm-typing { left: 4px; bottom: 8px; }
+
+  /* chats de grupo: los mensajes se desvanecen arriba al subir (en vez de cortarse en el borde) */
+  .gc-body {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 56px);
+            mask-image: linear-gradient(to bottom, transparent 0, #000 56px);
+  }
+  .gc-system { font-size: 15px; }
+  .gc-msg { max-width: 84%; padding-left: 52px; }
+  .gc-msg .gc-av, .gc-typing-av { width: 40px; height: 40px; }
+  .gc-name { left: 68px; top: -22px; font-size: 14px; }
+  .gc-msg.first { margin-top: 26px; }
+  .gc-b { padding: 14px 20px; border-radius: 24px; font-size: clamp(19px, 1.45vw, 24px); line-height: 1.5; }
+  .gc-em { font-size: clamp(20px, 1.55vw, 25px); }
+  .gc-photos { width: min(440px, 62%); }
+  .gc-wide { width: min(520px, 72%); }
+  .gc-q .gc-b { font-size: clamp(28px, 2.4vw, 38px); padding: 30px 28px; }
+}

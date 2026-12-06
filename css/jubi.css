@@ -7,7 +7,7 @@
 }
 
 /* ---------- 1) llega un mensaje ---------- */
-.dm-scene { position: relative; height: 330vh; }
+.dm-scene { position: relative; height: 380vh; }
 .dm-sticky {
   position: sticky; top: 0; height: 100vh; overflow: hidden;
   display: grid; place-items: center;
@@ -320,3 +320,123 @@ main#content { position: relative; z-index: 9; display: block; min-height: 0; pa
 .jb-q-sticky .credit { left: 14px; top: 14px; bottom: auto; }
 .jb-polaroid .credit { left: 6px; bottom: 6px; font-size: 10px; }
 .jb-portrait-wrap .credit { left: 10px; bottom: 10px; }
+
+/* pie de foto (caption) junto al crédito, cuando la foto lo tiene */
+.jb-media .jb-credit .jb-cap { display: block; margin-bottom: 2px; font-style: italic; letter-spacing: 0; text-transform: none; }
+.jb-media .jb-credit { max-width: min(420px, 80%); white-space: normal; line-height: 1.35; }
+.jb-media .jb-credit, .jb-figcap { border-radius: 10px; }
+.jb-figcap { max-width: 80%; white-space: normal; line-height: 1.35; }
+.jb-figcap .jb-cap { display: block; margin-bottom: 2px; font-style: italic; }
+
+/* cita del entrevistado sobre su foto (Disson): más grande, en itálica */
+.jb-media .jb-credit.has-quote { max-width: min(460px, 86%); padding: 12px 14px; background: rgba(0,0,0,.72); border-left: 3px solid #f0962a; }
+.jb-cap-quote { display: block; margin-bottom: 6px; font-family: "Old Standard TT", Georgia, serif; font-style: italic; font-size: clamp(15px, 1.6vw, 19px); line-height: 1.4; color: #fff; letter-spacing: 0; }
+/* los pies de foto de la tira de fotos */
+.ds-shot .credit .jb-cap, .credit .jb-cap { display: block; margin-bottom: 2px; font-style: italic; }
+.ds-shot .credit { max-width: 85%; border-radius: 10px; white-space: normal; line-height: 1.35; }
+
+/* captions más discretas: chiquitas y angostas, para que no tapen lo importante de la foto */
+.credit.has-cap, .jb-media .jb-credit, .ds-shot .credit, .jb-figcap {
+  max-width: min(46%, 250px); padding: 4px 8px; font-size: 10.5px; line-height: 1.3;
+  background: rgba(0, 0, 0, .42); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+}
+.credit .jb-cap, .jb-media .jb-credit .jb-cap { font-size: 11px; margin-bottom: 1px; }
+.jb-media .jb-credit.has-quote { max-width: min(420px, 78%); font-size: 11px; }
+@media (max-width: 760px) {
+  .credit.has-cap, .jb-media .jb-credit, .ds-shot .credit, .jb-figcap { max-width: 62%; }
+}
+
+/* ---------- captions: una letra más fácil de leer ---------- */
+.credit, .jb-media .jb-credit, .jb-figcap { font-family: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em; }
+.credit .jb-cap, .jb-media .jb-credit .jb-cap, .jb-figcap .jb-cap { font-style: normal; font-weight: 500; font-size: 11.5px; color: #fff; }
+
+/* ---------- polaroids: la caption va escrita en lo blanco de abajo ---------- */
+.jb-polaroid { aspect-ratio: auto; border: 0; padding: 8px 8px 10px; display: flex; flex-direction: column; }
+.jb-polaroid img { height: auto; aspect-ratio: 4 / 5; }
+.jb-polaroid .credit, .jb-polaroid .credit.has-cap {
+  position: static; max-width: none; margin: 0; padding: 9px 4px 0; border-radius: 0;
+  background: none; backdrop-filter: none; -webkit-backdrop-filter: none;
+  color: #6b6358; font-size: 10.5px; line-height: 1.35;
+}
+.jb-polaroid .credit .jb-cap { color: #1f1b16; font-size: 13.5px; font-weight: 500; margin-bottom: 3px; }
+
+/* ---------- frases de los entrevistados sobre sus fotos (Disson): más grandes, abajo, que se noten ---------- */
+.jb-media .jb-credit.has-quote {
+  top: auto; bottom: 11vh; left: 50%; transform: translateX(-50%);
+  width: min(560px, 88%); max-width: none; padding: 20px 24px 14px 26px;
+  background: linear-gradient(135deg, rgba(20, 12, 4, .86), rgba(0, 0, 0, .78));
+  border: 0; border-left: 4px solid #f0962a; border-radius: 14px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .45); font-size: 11.5px; color: rgba(255,255,255,.75);
+}
+.jb-media .jb-credit .jb-cap-by { display: block; margin: -4px 0 8px; font-weight: 600; font-size: 13px; letter-spacing: .04em; color: #ffd2a1; }
+.jb-media .jb-credit .jb-cap-quote {
+  font-family: "Old Standard TT", Georgia, serif; font-style: italic; font-weight: 400;
+  font-size: clamp(19px, 2.1vw, 27px); line-height: 1.32; color: #fff; margin-bottom: 10px;
+}
+@media (max-width: 760px) {
+  .jb-media .jb-credit.has-quote { bottom: auto; top: 7vh; width: 90%; padding: 16px 16px 10px 18px; }
+  .jb-media .jb-credit .jb-cap-quote { font-size: 18px; }
+}
+
+/* ---------- Breck: el dato del final y su fuente ---------- */
+.jb-p a { color: #ffd2a1; text-decoration: underline; text-underline-offset: 3px; }
+.jb-p a:hover, .jb-p a:focus-visible { color: #fff; }
+mark.jb-stat { background: none; color: #f0962a; font-weight: 700; font-size: 1.25em; }
+
+/* frases del retrato: ancho fijo (18ch se medía con la letra chica y las largas quedaban en una columna angosta) */
+.jb-quote { max-width: min(600px, 100%); }
+.jb-quote.is-long p { font-size: clamp(21px, 2.3vw, 32px); line-height: 1.3; }
+@media (max-width: 760px) { .jb-quote.is-long p { font-size: clamp(18px, 4.8vw, 22px); } }
+
+/* ---------- lo que Jubi nos contó de crear Juju, junto a las polaroids ---------- */
+.jb-gallery-quote {
+  max-width: 760px; margin: 0 auto; padding: 18vh 6vw 0; text-align: center;
+}
+.jb-gallery-quote p {
+  margin: 0; font-family: "Old Standard TT", Georgia, serif; font-style: italic;
+  font-size: clamp(22px, 2.6vw, 34px); line-height: 1.4; color: #fff;
+}
+.jb-gallery-quote cite {
+  display: block; margin-top: 20px; font-style: normal;
+  font-family: "DM Sans", system-ui, sans-serif; font-weight: 600; font-size: 15px; letter-spacing: .05em; color: #f0962a;
+}
+.jb-gallery-quote + .jb-gallery { padding-top: 8vh; }
+@media (max-width: 760px) { .jb-gallery-quote p { font-size: 20px; } }
+
+/* ---------- referencias (Olivia): chiquitas, al final de su parte, pero visibles ---------- */
+.jb-ref-mark { font-size: .62em; line-height: 0; vertical-align: super; }
+.jb-ref-mark a { color: #ffd2a1; text-decoration: none; padding: 0 2px; }
+.jb-ref-mark a:hover, .jb-ref-mark a:focus-visible { text-decoration: underline; }
+.jb-ref {
+  position: relative; z-index: 2; max-width: 760px; margin: 0 auto; padding: 6vh 6vw 10vh;
+  font-family: "DM Sans", system-ui, sans-serif; font-size: 13px; line-height: 1.55; color: rgba(255,255,255,.62);
+}
+.jb-ref span { color: #ffd2a1; font-weight: 600; margin-right: 4px; }
+.jb-ref a { color: rgba(255,255,255,.8); text-decoration: underline; text-underline-offset: 2px; word-break: break-word; }
+.jb-ref a:hover, .jb-ref a:focus-visible { color: #fff; }
+.jb-ref:target { color: #fff; }
+
+/* ---------- pantallas grandes: el mensaje directo más grande y con letra más legible ---------- */
+@media (min-width: 1024px) and (min-height: 640px) {
+  .dm-notif { width: min(520px, 44vw); padding: 14px 16px; gap: 12px; font-size: 17px; border-radius: 18px; }
+  .dm-notif .dm-av, .dm-notif .ph-avatar { width: 46px; height: 46px; }
+  .dm-notif-cta { font-size: 15px; }
+  .dm-chat { width: min(560px, 44vw); height: min(860px, 88vh); border-radius: 26px; }
+  .dm-head { padding: 16px 18px; gap: 12px; font-size: 18px; }
+  .dm-head .dm-av, .dm-head .ph-avatar { width: 38px; height: 38px; }
+  .dm-back { width: 26px; height: 26px; }
+  .dm-thread { padding: 18px 18px 14px; gap: 10px; }
+  .dm-day { font-size: 13px; }
+  .dm-bubble { max-width: 86%; padding: 13px 18px; border-radius: 22px; font-size: clamp(17px, 1.3vw, 21px); line-height: 1.45; }
+  .dm-typing { left: 18px; bottom: 14px; padding: 15px 16px; }
+  .dm-typing i { width: 7px; height: 7px; }
+  .dm-input { margin: 10px 16px 16px; padding: 13px 18px; font-size: 16px; border-radius: 26px; }
+}
+
+/* si el mensaje es largo, la foto se encoge para que todo quepa dentro del chat */
+.dm-thread { min-height: 0; }
+.dm-photo { flex: 0 1 auto; min-height: 110px; }
+/* varias fuentes juntas (cierre) */
+.jb-ref-list { position: relative; z-index: 2; max-width: 760px; margin: 0 auto; padding: 0 6vw 10vh; }
+.jb-ref-list .jb-ref { padding: 0; margin: 0 0 8px; }
+.end-stat .jb-ref-mark { font-size: .7em; }

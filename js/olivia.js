@@ -2,14 +2,15 @@
 // 1) Al llegar al último slide del carrusel (o al seguir bajando) cae la notificación
 //    "Olivia mentioned you in her story."
 // 2) Al seguir bajando (o tocando la notificación) la historia se abre y la página se queda quieta.
-// 3) Como en Instagram, las pantallas NO se pasan solas ni con el scroll: se avanza tocando a los lados,
-//    deslizando (celular) o con las flechas (computadora / teclado).
+// 3) Las pantallas no se pasan solas. Se avanza con el scroll (rueda, trackpad, teclado o deslizando hacia arriba)
+//    y también tocando a los lados, deslizando de lado (celular) o con las flechas (computadora).
 // 4) Al terminar la de Olivia sigue la de Breck: se desliza de lado, como cuando pasas a la historia de otra persona.
 // 5) En la última pantalla, "siguiente" (o seguir bajando) cierra la historia y continúa la página.
 //    En la primera, deslizar hacia abajo (o subir con el scroll) la cierra y regresa.
 // 6) Cada pantalla tiene su sonido (ciudad, playa, campus…).
-(() => {
-  const section = document.getElementById("feed");
+// Se usa dos veces: la historia de Olivia (en #feed, después del carrusel) y la de Breck (#breck, después
+// de la lectura de Olivia). Al salir de una historia, la página salta a lo que sigue (su "after").
+function setupStory(section, after) {
   const spacer = section.querySelector(".story-spacer");
   const layer = section.querySelector(".story-layer");
   const stage = layer.querySelector(".st-stage");
@@ -28,17 +29,17 @@
 
   const HOLD = 1.2;                                        // pantallas de scroll donde la historia se queda abierta
   // sonido de cada pantalla. Olivia: Long Island/NY → ciudad; la playa → olas; la vida en UCSB → campus; la última → solo música.
-  // Breck: campus; las historias de fiestas → gente platicando de noche; su cita (con su equipo) → campus
-  const FRAME_SCENE = ["city", "waves", "campus", "room", "campus", "campus", "gathering", "campus"];
+  // (cada pantalla dice su sonido con data-scene)
+  const FRAME_SCENE = frames.map(f => f.dataset.scene || "campus");
 
   function measure() { spacer.style.height = ((HOLD + 1) * innerHeight) + "px"; }
   const vh = () => innerHeight;
   const storyAt = () => spacer.offsetTop / vh() - .6;     // en "pantallas" dentro de la sección
-  const openTop = () => section.offsetTop + (storyAt() + .1) * vh();          // donde la página se queda quieta
-  // lo que sigue: justo cuando llega la notificación del mensaje de Jubi (y espera a que la toques)
+  const openTop = () => section.getBoundingClientRect().top + scrollY + (storyAt() + .1) * vh();          // donde la página se queda quieta
+  // lo que sigue: justo cuando llega la notificación del siguiente mensaje (y espera a que la toques)
   const afterTop = () => {
-    const dm = document.querySelector("#jubi .dm-scene");
-    return dm ? dm.getBoundingClientRect().top + scrollY + .3 * vh() : section.offsetTop + section.offsetHeight + 2;
+    const dm = document.querySelector(after);
+    return dm ? dm.getBoundingClientRect().top + scrollY + .3 * vh() : section.getBoundingClientRect().bottom + scrollY + 2;
   };
 
   // ---------- 1) notificación ----------
@@ -49,10 +50,12 @@
     Anim.play(notif, "in", on, () => notif.animate(
       [{ opacity: 0, transform: "translate(-50%, -140%)" }, { opacity: 1, transform: "translate(-50%, 0)" }],
       { duration: dur(520), easing: "cubic-bezier(.2,.9,.3,1.15)", fill: "both" }), 1.6);
-    if (on) Sound.cue("olivia-notif", Sound.storyNotify);
+    if (on) Sound.cue(section.id + "-notif", Sound.storyNotify);
   }
   section.addEventListener("carousel:last", () => { sawLast = true; setTimeout(onScroll, 1400); });
   notif.addEventListener("click", () => scrollTo({ top: openTop(), behavior: reduce ? "auto" : "smooth" }));
+  // la flecha de "continuar" del último slide del carrusel lleva a la historia
+  section.addEventListener("carousel:continue", () => scrollTo({ top: openTop(), behavior: reduce ? "auto" : "smooth" }));
 
   // ---------- 2) se abre la historia ----------
   let open = false;
@@ -68,9 +71,9 @@
       [{ transform: "translateY(-38%) scale(.12)", borderRadius: "50%" }, { transform: "none", borderRadius: "14px" }],
       { duration: dur(650), easing: "cubic-bezier(.2,.85,.25,1)", fill: "both" }), 1.6);
     clearTimeout(layer.__t);
-    if (on) Sound.cue("story-open", Sound.storyOpen, 4000);
+    if (on) Sound.cue(section.id + "-story-open", Sound.storyOpen, 4000);
     else layer.__t = setTimeout(() => !open && layer.classList.remove("open"), 500);
-    Sound.music(on && musicOn && !Music.active() ? "olivia" : null);   // si ya suenan las canciones, no se encima
+    Sound.music(on && Story.musicOn && !Music.active() ? "olivia" : null);   // si ya suenan las canciones, no se encima
     if (!on) { showFrame(-1); lock(false); }
   }
 
@@ -146,18 +149,6 @@
     if (reduce) { jump(); return; }
     veil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: "ease-in", fill: "forwards" }).finished.then(jump);
   }
-  // avisa con la flecha cuando alguien intenta bajar con el scroll (las historias se pasan tocando)
-  let nudgeT = 0;
-  function nudge() {
-    const now = performance.now();
-    if (now - nudgeT < 900) return;
-    nudgeT = now;
-    const live = layer.querySelector(".st-view.live");
-    const btn = live && live.querySelector(".st-arrow.st-next");
-    const hint = live && live.querySelector(".st-hint");
-    if (btn && !reduce) btn.animate([{ transform: "scale(1)" }, { transform: "scale(1.25)" }, { transform: "scale(1)" }], { duration: 500, easing: "ease-out" });
-    if (hint && !reduce) hint.animate([{ opacity: 0 }, { opacity: 1, offset: .15 }, { opacity: 1, offset: .8 }, { opacity: 0 }], { duration: 1800 });
-  }
   const go = d => {
     if (current < 0) return;
     if (d > 0 && current >= frames.length - 1) { exit(+1); return; }    // la última: cierra y sigue
@@ -173,42 +164,30 @@
     if (x0 === null) return;
     const dx = e.clientX - x0, dy = e.clientY - y0; x0 = y0 = null;
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) go(dx < 0 ? +1 : -1);
-    else if (dy > 80) exit(current <= 0 ? -1 : +1);                    // hacia abajo: cerrar
-    else if (dy < -80) current >= frames.length - 1 ? exit(+1) : nudge();
+    else if (dy < -80) go(+1);                                         // hacia arriba (como el scroll): la siguiente
+    else if (dy > 80) current <= 0 ? exit(-1) : go(-1);                // hacia abajo: la anterior (en la primera, cierra)
   });
-  // el scroll (rueda / trackpad) no pasa las pantallas: en la última sigue la página, en la primera regresa
-  let wheelSum = 0, wheelT = 0;
+  // el scroll (rueda / trackpad) pasa las pantallas, una por gesto: en la última sigue la página, en la primera regresa
+  let wheelSum = 0, wheelT = 0, wheelWait = 0;
   addEventListener("wheel", e => {
     if (!locked) return;
     const now = performance.now();
     if (now - wheelT > 300) wheelSum = 0;
     wheelT = now;
+    if (now < wheelWait) { wheelSum = 0; return; }        // la inercia del trackpad no se salta pantallas
     wheelSum += e.deltaY;
-    if (wheelSum > 120) { wheelSum = 0; current >= frames.length - 1 ? exit(+1) : nudge(); }
-    else if (wheelSum < -120) { wheelSum = 0; if (current <= 0) exit(-1); }
+    if (wheelSum > 120) { wheelSum = 0; wheelWait = now + 650; go(+1); }
+    else if (wheelSum < -120) { wheelSum = 0; wheelWait = now + 650; current <= 0 ? exit(-1) : go(-1); }
   }, { passive: true });
   addEventListener("keydown", e => {
     if (!locked) return;
     if (e.key === "ArrowRight") { e.preventDefault(); go(+1); }
     else if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
-    else if (["ArrowDown", "PageDown", " "].includes(e.key)) { e.preventDefault(); current >= frames.length - 1 ? exit(+1) : nudge(); }
-    else if (["ArrowUp", "PageUp"].includes(e.key)) { e.preventDefault(); if (current <= 0) exit(-1); }
+    else if (["ArrowDown", "PageDown", " "].includes(e.key)) { e.preventDefault(); go(+1); }
+    else if (["ArrowUp", "PageUp"].includes(e.key)) { e.preventDefault(); current <= 0 ? exit(-1) : go(-1); }
     else if (e.key === "Escape") exit(current <= 0 ? -1 : +1);
   });
 
-  // ---------- música (sticker de canción) ----------
-  // Cada publicación con canción tiene un botón ".music". Si ya empezaron las canciones del sitio (js/music.js),
-  // el botón las pausa / reanuda. Si no, prende/apaga la música original del sitio.
-  let musicOn = true;
-  document.querySelectorAll(".music").forEach(btn => {
-    btn.addEventListener("click", e => {
-      e.stopPropagation();
-      if (Music.active()) { Music.toggle(); return; }               // las canciones: play/pausa
-      musicOn = !musicOn;
-      document.querySelectorAll(".music").forEach(b => b.setAttribute("aria-pressed", String(musicOn)));
-      Sound.setMusicEnabled(musicOn);
-    });
-  });
   // ---------- según el scroll ----------
   let ticking = false, started = false;
   function update() {
@@ -234,5 +213,24 @@
   addEventListener("site:enter", () => { started = true; onScroll(); });
   addEventListener("scroll", onScroll, { passive: true });
   addEventListener("resize", () => { measure(); onScroll(); });
-  window.Olivia = { isOpen: () => open };
+  return { isOpen: () => open };
+}
+
+const Story = { musicOn: true };
+(() => {
+  // ---------- música (sticker de canción) ----------
+  // Cada publicación con canción tiene un botón ".music". Si ya empezaron las canciones del sitio (js/music.js),
+  // el botón las pausa / reanuda. Si no, prende/apaga la música original del sitio.
+  document.querySelectorAll(".music").forEach(btn => {
+    btn.addEventListener("click", e => {
+      e.stopPropagation();
+      if (Music.active()) { Music.toggle(); return; }               // las canciones: play/pausa
+      Story.musicOn = !Story.musicOn;
+      document.querySelectorAll(".music").forEach(b => b.setAttribute("aria-pressed", String(Story.musicOn)));
+      Sound.setMusicEnabled(Story.musicOn);
+    });
+  });
+  const feed = setupStory(document.getElementById("feed"), "#olivia .dm-scene");
+  const breck = document.getElementById("breck") ? setupStory(document.getElementById("breck"), "#breck-msg .dm-scene") : null;
+  window.Olivia = { isOpen: () => feed.isOpen() || !!(breck && breck.isOpen()) };
 })();

@@ -230,3 +230,8 @@ html.in-app #sound-ctl { top: 66px; }
 }
 .slide .credit { top: 12px; left: 12px; bottom: auto; }       /* en el carrusel, arriba (abajo va el texto) */
 .st-frame .credit { top: 66px; left: 14px; bottom: auto; }    /* en la historia, debajo del encabezado */
+
+/* crédito con caption (js/captions.js): una cajita de dos líneas en vez de la pastilla */
+.credit.has-cap { max-width: min(70%, 340px); border-radius: 10px; white-space: normal; line-height: 1.35; padding: 5px 9px; }
+.credit.has-cap .jb-cap { display: block; margin-bottom: 2px; color: #fff; }
+.jb-polaroid .credit.has-cap { max-width: 85%; }

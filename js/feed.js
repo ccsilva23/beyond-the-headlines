@@ -189,7 +189,7 @@
   // ---------- tiempos según el scroll ----------
   function measure() {
     startSpacer.style.height = (innerHeight * 1.4) + "px";   // así el perfil ya se ve dentro del celular al abrirse
-    endSpacer.style.height = (innerHeight * 3.2) + "px";      // tiempo para recorrer el carrusel con calma
+    endSpacer.style.height = (innerHeight * 4) + "px";        // tiempo para recorrer el carrusel con calma
   }
   let ticking = false, started = false;
   function update() {

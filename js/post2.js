@@ -64,6 +64,11 @@
     const target = sec.getBoundingClientRect().top + scrollY + .72 * vh();
     if (scrollY < target) scrollTo({ top: target, behavior: reduce ? "auto" : "smooth" });
   });
+  // la flecha de "continuar" del último slide lleva a lo que sigue (el mensaje de Disson)
+  sec.addEventListener("carousel:continue", () => {
+    const target = sec.getBoundingClientRect().bottom + scrollY + .25 * vh();
+    scrollTo({ top: target, behavior: reduce ? "auto" : "smooth" });
+  });
   addEventListener("site:enter", () => { started = true; onScroll(); });
   addEventListener("scroll", onScroll, { passive: true });
   addEventListener("resize", onScroll);
